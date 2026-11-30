@@ -413,8 +413,8 @@ RSpec.describe Form::Sales::Questions::Prevloc, type: :model do
     end
   end
 
-  context "with 2023/24 form" do
-    let(:start_date) { Time.utc(2023, 4, 1) }
+  context "with 2024/25 form" do
+    let(:start_date) { Time.utc(2024, 4, 1) }
 
     it "has the correct answer_options" do
       expect(question.answer_options).to eq({

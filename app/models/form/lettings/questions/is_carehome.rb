@@ -16,5 +16,5 @@ class Form::Lettings::Questions::IsCarehome < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 93, 2024 => 92, 2025 => 92, 2026 => 100 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 92, 2025 => 92, 2026 => 100 }.freeze
 end

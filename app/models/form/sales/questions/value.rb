@@ -15,7 +15,6 @@ class Form::Sales::Questions::Value < ::Form::Question
   end
 
   QUESTION_NUMBER_FROM_YEAR_AND_SECTION = {
-    2023 => 88,
     2024 => 89,
     2025 => { "shared_ownership_initial_purchase" => 80, "shared_ownership_staircasing_transaction" => 97 },
     2026 => { "shared_ownership_initial_purchase" => 88, "shared_ownership_staircasing_transaction" => 105 },

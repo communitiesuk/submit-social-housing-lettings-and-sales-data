@@ -67,19 +67,9 @@ module Exports
       LettingsLog.where(id: ids)
     end
 
-    def apply_cds_transformation(lettings_log, export_mode)
+    def apply_cds_transformation(lettings_log, _export_mode)
       attribute_hash = lettings_log.attributes_before_type_cast
       attribute_hash["formid"] = attribute_hash["old_form_id"] || (attribute_hash["id"] + LOG_ID_OFFSET)
-
-      # We can't have a variable number of columns in CSV
-      unless export_mode == EXPORT_MODE[:csv]
-        case lettings_log.collection_start_year
-        when 2021
-          attribute_hash.delete("joint")
-        when 2022
-          attribute_hash.delete("underoccupation_benefitcap")
-        end
-      end
 
       # Organisation fields
       if lettings_log.owning_organisation
@@ -172,12 +162,6 @@ module Exports
       included_fields.merge(ALL_YEAR_EXPORT_FIELDS)
 
       year_fields = case lettings_log.collection_start_year
-                    when 2021
-                      YEAR_2021_EXPORT_FIELDS
-                    when 2022
-                      YEAR_2022_EXPORT_FIELDS
-                    when 2023
-                      YEAR_2023_EXPORT_FIELDS
                     when 2024
                       YEAR_2024_EXPORT_FIELDS
                     when 2025

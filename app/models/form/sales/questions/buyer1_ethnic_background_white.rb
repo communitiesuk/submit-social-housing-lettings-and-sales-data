@@ -18,5 +18,5 @@ class Form::Sales::Questions::Buyer1EthnicBackgroundWhite < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 23, 2024 => 25, 2025 => 23, 2026 => 25 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 25, 2025 => 23, 2026 => 25 }.freeze
 end

@@ -16,5 +16,5 @@ class Form::Sales::Questions::Age2 < ::Form::Question
     @question_number = get_question_number_from_hash(QUESTION_NUMBER_FROM_YEAR)
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 28, 2024 => 30, 2025 => 28, 2026 => 30 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 30, 2025 => 28, 2026 => 30 }.freeze
 end

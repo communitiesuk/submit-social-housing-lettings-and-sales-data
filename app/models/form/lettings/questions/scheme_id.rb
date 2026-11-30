@@ -56,5 +56,5 @@ private
     false
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 9, 2024 => 4, 2025 => 4, 2026 => 4 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 4, 2025 => 4, 2026 => 4 }.freeze
 end

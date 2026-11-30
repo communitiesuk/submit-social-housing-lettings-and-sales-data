@@ -58,25 +58,13 @@ RSpec.describe Form::Sales::Questions::DiscountedOwnershipType, type: :model do
   end
 
   describe "partial guidance" do
-    context "when the form is for 2023/24" do
-      let(:start_date) { Time.zone.local(2023, 4, 8) }
-
-      it "shows shows correct top_guidance_partial" do
-        expect(question.top_guidance_partial).to eq("discounted_ownership_type_definitions")
-      end
-
-      it "is at the top" do
-        expect(question.top_guidance?).to be(true)
-        expect(question.bottom_guidance?).to be(false)
-      end
+    it "shows shows correct top_guidance_partial" do
+      expect(question.top_guidance_partial).to eq("discounted_ownership_type_definitions")
     end
 
-    context "when the form is for before 2023/24" do
-      let(:start_date) { Time.zone.local(2022, 4, 8) }
-
-      it "does not show a top_guidance_partial" do
-        expect(question.top_guidance_partial).to be_nil
-      end
+    it "is at the top" do
+      expect(question.top_guidance?).to be(true)
+      expect(question.bottom_guidance?).to be(false)
     end
   end
 end

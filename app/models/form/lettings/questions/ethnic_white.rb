@@ -18,5 +18,5 @@ class Form::Lettings::Questions::EthnicWhite < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 35, 2024 => 34, 2025 => 34, 2026 => 34 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 34, 2025 => 34, 2026 => 34 }.freeze
 end

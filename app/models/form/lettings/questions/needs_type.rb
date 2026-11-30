@@ -13,5 +13,5 @@ class Form::Lettings::Questions::NeedsType < ::Form::Question
     "2" => { "value" => "Supported housing" },
   }.freeze
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 3, 2024 => 3, 2025 => 3, 2026 => 3 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 3, 2025 => 3, 2026 => 3 }.freeze
 end

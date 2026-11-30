@@ -39,33 +39,17 @@ RSpec.describe Form::Sales::Questions::OutrightOwnershipType, type: :model do
   end
 
   describe "partial guidance" do
-    context "when the form is for year 2023/24" do
-      let(:start_date) { Time.zone.local(2023, 4, 8) }
-
-      it "has the correct top_guidance_partial" do
-        expect(question.top_guidance_partial).to eq("outright_sale_type_definitions")
-      end
-
-      it "has the correct bottom_guidance_partial" do
-        expect(question.bottom_guidance_partial).to be_nil
-      end
-
-      it "is at the top" do
-        expect(question.top_guidance?).to be(true)
-        expect(question.bottom_guidance?).to be(false)
-      end
+    it "has the correct top_guidance_partial" do
+      expect(question.top_guidance_partial).to eq("outright_sale_type_definitions")
     end
 
-    context "when the form is for before year 2023/24" do
-      let(:start_date) { Time.zone.local(2022, 4, 8) }
+    it "has the correct bottom_guidance_partial" do
+      expect(question.bottom_guidance_partial).to be_nil
+    end
 
-      it "does not display a top guidance partial" do
-        expect(question.top_guidance_partial).to be_nil
-      end
-
-      it "does not display a bottom guidance partial" do
-        expect(question.bottom_guidance_partial).to be_nil
-      end
+    it "is at the top" do
+      expect(question.top_guidance?).to be(true)
+      expect(question.bottom_guidance?).to be(false)
     end
   end
 end

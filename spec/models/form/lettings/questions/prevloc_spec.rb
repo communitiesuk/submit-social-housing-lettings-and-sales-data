@@ -7,7 +7,7 @@ RSpec.describe Form::Lettings::Questions::Prevloc, type: :model do
   let(:question_definition) { nil }
   let(:subsection) { instance_double(Form::Subsection, form: instance_double(Form, start_date:)) }
   let(:page) { instance_double(Form::Page, subsection:) }
-  let(:start_date) { Time.utc(2023, 4, 1) }
+  let(:start_date) { Time.utc(2024, 4, 1) }
 
   it "has the correct answer_options" do
     expect(question.answer_options).to eq({

@@ -17,5 +17,5 @@ class Form::Lettings::Questions::HousingneedsOther < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 72, 2024 => 71, 2025 => 71, 2026 => 78 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 71, 2025 => 71, 2026 => 78 }.freeze
 end

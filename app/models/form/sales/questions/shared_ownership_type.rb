@@ -10,29 +10,17 @@ class Form::Sales::Questions::SharedOwnershipType < ::Form::Question
   end
 
   def answer_options
-    if form.start_date.year >= 2023
-      {
-        "2" => { "value" => "Shared Ownership (old model lease)" },
-        "30" => { "value" => "Shared Ownership (new model lease)" },
-        "18" => { "value" => "Social HomeBuy — shared ownership purchase" },
-        "16" => { "value" => "Home Ownership for people with Long-Term Disabilities (HOLD)" },
-        "24" => { "value" => "Older Persons Shared Ownership" },
-        "28" => { "value" => "Rent to Buy — Shared Ownership" },
-        "31" => { "value" => "Right to Shared Ownership (RtSO)" },
-        "32" => { "value" => "London Living Rent — Shared Ownership" },
-      }
-    else
-      {
-        "2" => { "value" => "Shared Ownership" },
-        "24" => { "value" => "Old Persons Shared Ownership" },
-        "18" => { "value" => "Social HomeBuy (shared ownership purchase)" },
-        "16" => { "value" => "Home Ownership for people with Long-Term Disabilities (HOLD)" },
-        "28" => { "value" => "Rent to Buy - Shared Ownership" },
-        "31" => { "value" => "Right to Shared Ownership" },
-        "30" => { "value" => "Shared Ownership - 2021 model lease" },
-      }
-    end
+    {
+      "2" => { "value" => "Shared Ownership (old model lease)" },
+      "30" => { "value" => "Shared Ownership (new model lease)" },
+      "18" => { "value" => "Social HomeBuy — shared ownership purchase" },
+      "16" => { "value" => "Home Ownership for people with Long-Term Disabilities (HOLD)" },
+      "24" => { "value" => "Older Persons Shared Ownership" },
+      "28" => { "value" => "Rent to Buy — Shared Ownership" },
+      "31" => { "value" => "Right to Shared Ownership (RtSO)" },
+      "32" => { "value" => "London Living Rent — Shared Ownership" },
+    }
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 4, 2024 => 6, 2025 => 6, 2026 => 6 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 6, 2025 => 6, 2026 => 6 }.freeze
 end

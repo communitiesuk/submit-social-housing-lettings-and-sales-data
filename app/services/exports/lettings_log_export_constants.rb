@@ -151,39 +151,6 @@ module Exports::LettingsLogExportConstants
     ALL_YEAR_EXPORT_FIELDS << "housingneeds_#{letter}"
   end
 
-  YEAR_2021_EXPORT_FIELDS = Set[
-    "builtype",
-    "chcharge",
-    "national",
-    "offered",
-    "referral",
-  ]
-  (1..8).each do |index|
-    YEAR_2021_EXPORT_FIELDS << "sex#{index}"
-  end
-
-  YEAR_2022_EXPORT_FIELDS = Set[
-    "builtype",
-    "chcharge",
-    "national",
-    "offered",
-    "referral",
-  ]
-  (1..8).each do |index|
-    YEAR_2022_EXPORT_FIELDS << "sex#{index}"
-  end
-
-  YEAR_2023_EXPORT_FIELDS = Set[
-    "builtype",
-    "chcharge",
-    "national",
-    "offered",
-    "referral",
-  ]
-  (1..8).each do |index|
-    YEAR_2023_EXPORT_FIELDS << "sex#{index}"
-  end
-
   YEAR_2024_EXPORT_FIELDS = Set[
     "builtype",
     "chcharge",

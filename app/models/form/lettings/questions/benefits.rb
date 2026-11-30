@@ -16,5 +16,5 @@ class Form::Lettings::Questions::Benefits < ::Form::Question
     "4" => { "value" => "Don’t know" },
   }.freeze
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 90, 2024 => 89, 2025 => 89, 2026 => 97 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 89, 2025 => 89, 2026 => 97 }.freeze
 end

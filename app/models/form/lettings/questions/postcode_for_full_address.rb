@@ -23,5 +23,5 @@ class Form::Lettings::Questions::PostcodeForFullAddress < ::Form::Question
     @bottom_guidance_partial = "address_fallback"
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 12, 2024 => 13, 2025 => 17, 2026 => 17 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 13, 2025 => 17, 2026 => 17 }.freeze
 end

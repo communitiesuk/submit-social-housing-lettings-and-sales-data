@@ -32,8 +32,6 @@ class Form::Sales::Subsections::OutrightSale < ::Form::Subsection
   end
 
   def leasehold_charge_pages
-    if form.start_date.year >= 2023
-      Form::Sales::Pages::LeaseholdCharges.new("leasehold_charges_outright_sale", nil, self, ownershipsch: 3)
-    end
+    Form::Sales::Pages::LeaseholdCharges.new("leasehold_charges_outright_sale", nil, self, ownershipsch: 3)
   end
 end

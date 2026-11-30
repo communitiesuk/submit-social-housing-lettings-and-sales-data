@@ -51,5 +51,5 @@ class Form::Lettings::Questions::ReferralSupportedHousing < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 85, 2024 => 84, 2025 => 84 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 84, 2025 => 84 }.freeze
 end

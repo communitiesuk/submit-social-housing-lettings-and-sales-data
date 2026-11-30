@@ -15,7 +15,6 @@ class Form::Sales::Questions::PurchasePrice < ::Form::Question
   end
 
   QUESTION_NUMBER_FROM_YEAR_AND_SECTION = {
-    2023 => { 2 => 100, 3 => 110 },
     2024 => { 2 => 101, 3 => 111 },
     2025 => { 2 => 103 },
     2026 => { "discounted_ownership_scheme" => 113 },

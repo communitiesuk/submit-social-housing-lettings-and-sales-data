@@ -8,5 +8,5 @@ class Form::Sales::Questions::OtherOwnershipType < ::Form::Question
     @question_number = get_question_number_from_hash(QUESTION_NUMBER_FROM_YEAR)
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 6, 2024 => 8 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 8 }.freeze
 end

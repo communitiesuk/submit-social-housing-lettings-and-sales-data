@@ -15,5 +15,5 @@ class Form::Lettings::Questions::Declaration < ::Form::Question
     I18n.t("validations.declaration.missing")
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 30, 2024 => 11, 2025 => 11, 2026 => 11 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 11, 2025 => 11, 2026 => 11 }.freeze
 end

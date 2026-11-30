@@ -18,5 +18,5 @@ class Form::Lettings::Questions::LettingAllocation < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 84, 2024 => 83, 2025 => 83, 2026 => 90 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 83, 2025 => 83, 2026 => 90 }.freeze
 end

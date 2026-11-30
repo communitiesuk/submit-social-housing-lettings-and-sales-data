@@ -84,17 +84,15 @@ class Form::Sales::Subsections::HouseholdCharacteristics < ::Form::Subsection
   end
 
   def buyer_2_ethnicity_nationality_pages
-    if form.start_date.year >= 2023
-      [
-        Form::Sales::Pages::Buyer2EthnicGroup.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2EthnicBackgroundBlack.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2EthnicBackgroundAsian.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2EthnicBackgroundArab.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2EthnicBackgroundMixed.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2EthnicBackgroundWhite.new(nil, nil, self),
-        Form::Sales::Pages::Buyer2Nationality.new(nil, nil, self),
-      ]
-    end
+    [
+      Form::Sales::Pages::Buyer2EthnicGroup.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2EthnicBackgroundBlack.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2EthnicBackgroundAsian.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2EthnicBackgroundArab.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2EthnicBackgroundMixed.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2EthnicBackgroundWhite.new(nil, nil, self),
+      Form::Sales::Pages::Buyer2Nationality.new(nil, nil, self),
+    ]
   end
 
   def displayed_in_tasklist?(log)

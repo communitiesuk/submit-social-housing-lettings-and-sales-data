@@ -150,10 +150,6 @@ private
                               end
       end
 
-      if question.id == "saledate" && set_managing_organisation_to_assigned_to_organisation?(result["saledate"])
-        result["managing_organisation_id"] = @log.assigned_to.organisation_id
-      end
-
       next unless question_params
 
       if question.type == "checkbox"
@@ -423,13 +419,6 @@ private
     return true if @log.managing_organisation&.absorbing_organisation == current_user.organisation && owning_organisation == current_user.organisation
 
     false
-  end
-
-  def set_managing_organisation_to_assigned_to_organisation?(saledate)
-    return false if current_user.support?
-    return false if collection_start_year_for_date(saledate) >= 2024
-
-    true
   end
 
   def render_check_errors_page

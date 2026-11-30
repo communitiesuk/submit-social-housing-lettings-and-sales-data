@@ -7,7 +7,7 @@ RSpec.describe Form::Sales::Questions::ServiceCharge, type: :model do
   let(:question_definition) { nil }
   let(:subsection) { instance_double(Form::Subsection, id: "shared_ownership_initial_purchase", form: instance_double(Form, start_date:, start_year_2026_or_later?: false)) }
   let(:page) { instance_double(Form::Page, subsection:) }
-  let(:start_date) { Time.utc(2023, 4, 1) }
+  let(:start_date) { Time.utc(2024, 4, 1) }
   let(:staircasing) { false }
 
   it "has correct page" do

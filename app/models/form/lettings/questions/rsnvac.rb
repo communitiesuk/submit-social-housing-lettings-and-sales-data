@@ -55,5 +55,5 @@ class Form::Lettings::Questions::Rsnvac < ::Form::Question
     }
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 17, 2024 => 18, 2025 => 15, 2026 => 15 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 18, 2025 => 15, 2026 => 15 }.freeze
 end

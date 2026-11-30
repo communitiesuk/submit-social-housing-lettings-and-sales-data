@@ -11,11 +11,9 @@ module Csv
     def prepare_csv(logs)
       CSV.generate(headers: true) do |csv|
         formatted_attributes = formatted_attribute_headers
-        if @year >= 2023
-          csv << formatted_attributes.map do |attribute|
-            record = @definitions.find { |r| r.variable == attribute.downcase }
-            record&.tap { |r| r.update!(last_accessed: Time.zone.now) }&.definition
-          end
+        csv << formatted_attributes.map do |attribute|
+          record = @definitions.find { |r| r.variable == attribute.downcase }
+          record&.tap { |r| r.update!(last_accessed: Time.zone.now) }&.definition
         end
         csv << formatted_attributes
 
@@ -300,13 +298,11 @@ module Csv
     def attribute_mappings
       mappings = if @year >= 2025
                    ATTRIBUTE_MAPPINGS.merge(ATTRIBUTE_MAPPINGS_2024).merge(ATTRIBUTE_MAPPINGS_2025)
-                 elsif @year == 2024
-                   ATTRIBUTE_MAPPINGS.merge(ATTRIBUTE_MAPPINGS_2024)
                  else
-                   ATTRIBUTE_MAPPINGS
+                   ATTRIBUTE_MAPPINGS.merge(ATTRIBUTE_MAPPINGS_2024)
                  end
 
-      unless @user.support? && @year >= 2024
+      unless @user.support?
         mappings = mappings.merge({ "postcode_full" => %w[pcode1 pcode2] })
       end
 
@@ -314,7 +310,7 @@ module Csv
     end
 
     def order_address_fields_for_support(attributes)
-      if @user.support? && @year >= 2024
+      if @user.support?
         first_address_field_index = attributes.find_index { |q| all_address_fields.include?(q) }
         if first_address_field_index
           attributes.reject! { |q| all_address_fields.include?(q) }
@@ -340,10 +336,6 @@ module Csv
 
     def non_question_fields
       case @year
-      when 2022
-        %w[id status created_at updated_at old_form_id collection_start_year creation_method is_dpo]
-      when 2023
-        %w[id status duplicate_set_id created_at updated_at old_form_id collection_start_year creation_method is_dpo]
       when 2024
         %w[id status duplicate_set_id created_at updated_at collection_start_year creation_method bulk_upload_id is_dpo]
       when 2025
