@@ -28,7 +28,7 @@ RSpec.describe Form::Sales::Pages::PropertyBuildingType, type: :model do
   end
 
   context "with a staircasing log" do
-    let(:form) { Form.new(nil, current_collection_start_year, [], "sales") }
+    let(:form) { Form.new(current_collection_start_year, [], "sales") }
     let(:log) { build(:sales_log, :shared_ownership_setup_complete, staircase: 1, saledate:) }
 
     it "is not routed to" do
@@ -37,7 +37,7 @@ RSpec.describe Form::Sales::Pages::PropertyBuildingType, type: :model do
   end
 
   context "with a non-staircasing log" do
-    let(:form) { Form.new(nil, current_collection_start_year, [], "sales") }
+    let(:form) { Form.new(current_collection_start_year, [], "sales") }
     let(:log) { build(:sales_log, staircase: nil, saledate:) }
 
     it "is routed to" do

@@ -3,16 +3,11 @@ require "rails_helper"
 RSpec.describe QuestionAttributeHelper do
   let(:lettings_log) { FactoryBot.build(:lettings_log) }
   let(:form) { lettings_log.form }
-  let(:questions) { form.get_page("rent").questions }
-  let(:fake_2021_2022_form) { Form.new("spec/fixtures/forms/2021_2022.json") }
-
-  before do
-    allow(FormHandler.instance).to receive(:current_lettings_form).and_return(fake_2021_2022_form)
-  end
+  let(:questions) { form.get_page("rent_weekly").questions }
 
   describe "html attributes" do
     it "returns empty hash if fields-to-add or result-field are empty" do
-      question = form.get_page("weekly_net_income").questions.find { |q| q.id == "earnings" }
+      question = form.get_page("income_amount").questions.find { |q| q.id == "earnings" }
       expect(stimulus_html_attributes(question)).to eq({})
     end
 
@@ -40,7 +35,7 @@ RSpec.describe QuestionAttributeHelper do
           "conditional_for" => {
             "next_question": ">1",
           },
-        }, form.get_page("rent"))
+        }, form.get_page("rent_weekly"))
       end
       let(:expected_attribs) do
         {

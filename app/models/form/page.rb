@@ -3,24 +3,9 @@ class Form::Page
                 :informative_text, :subsection, :hide_subsection_label, :next_unresolved_page_id,
                 :skip_text, :interruption_screen_question_ids, :submit_text, :question_number
 
-  def initialize(id, hsh, subsection)
+  def initialize(id, _hsh, subsection)
     @id = id
     @subsection = subsection
-    if hsh
-      @header = hsh["header"]
-      @header_partial = hsh["header_partial"]
-      @description = hsh["description"]
-      @questions = hsh["questions"].map { |q_id, q| Form::Question.new(q_id, q, self) }
-      @question_number = hsh["question_number"]
-      @depends_on = hsh["depends_on"]
-      @title_text = hsh["title_text"]
-      @informative_text = hsh["informative_text"]
-      @hide_subsection_label = hsh["hide_subsection_label"]
-      @next_unresolved_page_id = hsh["next_unresolved_page_id"]
-      @skip_text = hsh["skip_text"]
-      @submit_text = hsh["submit_text"]
-      @interruption_screen_question_ids = hsh["interruption_screen_question_ids"] || []
-    end
   end
 
   delegate :form, to: :subsection

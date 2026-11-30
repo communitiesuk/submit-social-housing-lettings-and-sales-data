@@ -4,15 +4,10 @@ RSpec.describe Validations::SharedValidations do
   subject(:shared_validator) { validator_class.new }
 
   let(:validator_class) { Class.new { include Validations::SharedValidations } }
-  let(:lettings_log) { create(:lettings_log) }
+  let(:lettings_log) { create(:lettings_log, :setup_completed, declaration: 1, hhmemb: 2, details_known_2: 0) }
   let(:sales_log) { create(:sales_log, :completed) }
-  let(:fake_2021_2022_form) { Form.new("spec/fixtures/forms/2021_2022.json") }
 
   describe "numeric min max validations" do
-    before do
-      allow(FormHandler.instance).to receive(:current_lettings_form).and_return(fake_2021_2022_form)
-    end
-
     context "when validating age" do
       it "validates that person 1's age is a number" do
         lettings_log.age1 = "random"

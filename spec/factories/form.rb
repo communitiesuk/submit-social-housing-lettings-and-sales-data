@@ -15,7 +15,7 @@ if Rails.env.test?
     end
 
     def build
-      form = FormFixture.new(nil, @year, [], @type)
+      form = FormFixture.new(@year, [], @type)
       @sections.each { |section| section.form = form }
       form.sections = @sections
       form.subsections = form.sections.flat_map(&:subsections)

@@ -6,7 +6,7 @@ RSpec.describe Form::Sales::Pages::LivingBeforePurchase, type: :model do
   let(:page_id) { nil }
   let(:page_definition) { nil }
   let(:start_year) { 2024 }
-  let(:form) { Form.new(nil, start_year, [], "sales") }
+  let(:form) { Form.new(start_year, [], "sales") }
   let(:subsection) { instance_double(Form::Subsection, depends_on: nil, form:) }
 
   it "has correct subsection" do

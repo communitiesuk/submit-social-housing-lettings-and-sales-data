@@ -62,10 +62,9 @@ RSpec.describe Form::Lettings::Questions::SchemeId, type: :model do
     context "when location is present and inferred" do
       let!(:location) { create(:location, scheme:) }
       let!(:lettings_log) { create(:lettings_log, scheme:, location:) }
-      let(:real_2022_2023_form) { Form.new("config/forms/2022_2023.json") }
 
       before do
-        allow(lettings_log).to receive_messages(scheme_has_multiple_locations?: false, form: real_2022_2023_form)
+        allow(lettings_log).to receive(:scheme_has_multiple_locations?).and_return(false)
       end
 
       it "returns the postcode" do

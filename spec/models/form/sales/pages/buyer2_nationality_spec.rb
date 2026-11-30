@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Form::Sales::Pages::Buyer2Nationality, type: :model do
   subject(:page) { described_class.new(nil, nil, subsection) }
 
-  let(:form) { Form.new(nil, 2024, [], "sales") }
+  let(:form) { Form.new(2024, [], "sales") }
   let(:subsection) { instance_double(Form::Subsection, form:, enabled?: true, depends_on: nil) }
 
   it "has correct subsection" do
@@ -69,7 +69,7 @@ RSpec.describe Form::Sales::Pages::Buyer2Nationality, type: :model do
   end
 
   context "with year 2025" do
-    let(:form) { Form.new(nil, 2025, [], "sales") }
+    let(:form) { Form.new(2025, [], "sales") }
 
     before do
       allow(log).to receive(:form).and_return(form)
