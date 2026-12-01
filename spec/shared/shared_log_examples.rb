@@ -58,7 +58,7 @@ RSpec.shared_examples "shared log examples" do |log_type|
 
   describe "discard!" do
     around do |example|
-      Timecop.freeze(Time.zone.local(2022, 1, 1)) do
+      Timecop.freeze(Time.zone.now.change(usec: 0)) do
         example.run
       end
       Timecop.return

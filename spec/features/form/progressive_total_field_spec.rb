@@ -9,15 +9,13 @@ RSpec.describe "Accessible Autocomplete" do
       :lettings_log,
       :in_progress,
       assigned_to: user,
+      period: 1,
     )
   end
 
   around do |example|
-    Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-      Singleton.__init__(FormHandler)
-      example.run
-    end
-    Timecop.return
+    Singleton.__init__(FormHandler)
+    example.run
     Singleton.__init__(FormHandler)
   end
 
@@ -27,12 +25,12 @@ RSpec.describe "Accessible Autocomplete" do
   end
 
   it "does not show when js is not enabled" do
-    visit("/lettings-logs/#{lettings_log.id}/rent")
+    visit("/lettings-logs/#{lettings_log.id}/rent-weekly")
     expect(page).to have_selector("#tcharge_div", visible: :all)
   end
 
   it "does show when js is enabled and calculates the total", :js do
-    visit("/lettings-logs/#{lettings_log.id}/rent")
+    visit("/lettings-logs/#{lettings_log.id}/rent-weekly")
     expect(page).to have_selector("#tcharge_div")
     fill_in("lettings-log-brent-field", with: 5)
     expect(find("#lettings-log-tcharge-field").value).to eq("5.00")
@@ -41,8 +39,7 @@ RSpec.describe "Accessible Autocomplete" do
   end
 
   it "total displays despite error message", :js do
-    visit("/lettings-logs/#{lettings_log.id}/rent")
-    choose("lettings-log-period-1-field", allow_label_click: true)
+    visit("/lettings-logs/#{lettings_log.id}/rent-weekly")
     fill_in("lettings-log-brent-field", with: 500)
     fill_in("lettings-log-scharge-field", with: 50)
     fill_in("lettings-log-pscharge-field", with: 50)
@@ -60,7 +57,7 @@ RSpec.describe "Accessible Autocomplete" do
   end
 
   it "does not show 'NaN' if one of the inputs is not a number", :js do
-    visit("/lettings-logs/#{lettings_log.id}/rent")
+    visit("/lettings-logs/#{lettings_log.id}/rent-weekly")
     expect(page).to have_selector("#tcharge_div")
     fill_in("lettings-log-brent-field", with: 5)
     expect(find("#lettings-log-tcharge-field").value).to eq("5.00")

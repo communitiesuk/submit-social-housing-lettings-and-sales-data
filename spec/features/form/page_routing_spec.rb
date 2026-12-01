@@ -3,6 +3,7 @@ require_relative "helpers"
 
 RSpec.describe "Form Page Routing" do
   include Helpers
+  include CollectionTimeHelper
   let(:user) { FactoryBot.create(:user) }
   let(:lettings_log) do
     FactoryBot.create(
@@ -19,91 +20,85 @@ RSpec.describe "Form Page Routing" do
     sign_in user
   end
 
-  context "with 21/22 logs" do
-    around do |example|
-      Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-        Singleton.__init__(FormHandler)
-        example.run
-      end
-      Timecop.return
-      Singleton.__init__(FormHandler)
-    end
-
+  context "with routed pages" do
     it "can route the user to a different page based on their answer on the current page", :js do
-      visit("/lettings-logs/#{id}/conditional-question")
-      # using a question name that is already in the db to avoid
-      # having to add a new column to the db for this test
-      choose("lettings-log-preg-occ-1-field", allow_label_click: true)
+      visit("/lettings-logs/#{id}/armed-forces")
+      choose("lettings-log-armedforces-1-field", allow_label_click: true)
       click_button("Save and continue")
-      expect(page).to have_current_path("/lettings-logs/#{id}/conditional-question-yes-page")
+      expect(page).to have_current_path("/lettings-logs/#{id}/armed-forces-serving")
       page.go_back
-      expect(page).to have_current_path("/lettings-logs/#{id}/conditional-question")
-      choose("lettings-log-preg-occ-2-field", allow_label_click: true)
+      expect(page).to have_current_path("/lettings-logs/#{id}/armed-forces")
+      choose("lettings-log-armedforces-2-field", allow_label_click: true)
       click_button("Save and continue")
-      expect(page).to have_current_path("/lettings-logs/#{id}/conditional-question-no-page")
+      expect(page).to have_current_path("/lettings-logs/#{id}/pregnant")
     end
 
     it "can route based on multiple conditions", :js do
-      visit("/lettings-logs/#{id}/person-1-gender")
-      choose("lettings-log-sex1-f-field", allow_label_click: true)
+      visit("/lettings-logs/#{id}/armed-forces")
+      choose("lettings-log-armedforces-4-field", allow_label_click: true)
       click_button("Save and continue")
-      expect(page).to have_current_path("/lettings-logs/#{id}/person-1-working-situation")
-      visit("/lettings-logs/#{id}/conditional-question")
-      choose("lettings-log-preg-occ-2-field", allow_label_click: true)
+      expect(page).to have_current_path("/lettings-logs/#{id}/armed-forces-injured")
+      choose("lettings-log-reservist-1-field", allow_label_click: true)
       click_button("Save and continue")
-      expect(page).to have_current_path("/lettings-logs/#{id}/conditional-question-no-page")
-      choose("lettings-log-cbl-0-field", allow_label_click: true)
-      click_button("Save and continue")
-      expect(page).to have_current_path("/lettings-logs/#{id}/conditional-question/check-answers")
+      expect(page).to have_current_path("/lettings-logs/#{id}/pregnant")
     end
 
-    context "when the answers are inferred", :js do
-      it "shows question if the answer could not be inferred" do
-        visit("/lettings-logs/#{id}/property-postcode")
-        fill_in("lettings-log-postcode-full-field", with: "PO5 3TE")
+    context "when the answers are inferred" do
+      def fill_in_address(postcode)
+        visit("/lettings-logs/#{id}/address")
+        fill_in("lettings-log-address-line1-field", with: "1 Test Street")
+        fill_in("lettings-log-town-or-city-field", with: "Test Town")
+        fill_in("lettings-log-postcode-full-field", with: postcode)
         click_button("Save and continue")
-        expect(page).to have_current_path("/lettings-logs/#{id}/do-you-know-the-local-authority")
       end
 
-      it "shows question if the answer could not be inferred from an empty input" do
-        visit("/lettings-logs/#{id}/property-postcode")
+      it "shows question if the answer could not be inferred" do
+        fill_in_address("PO5 3TE")
+        expect(page).to have_current_path("/lettings-logs/#{id}/property-local-authority")
+      end
+
+      it "does not continue to the next question from an empty input" do
+        visit("/lettings-logs/#{id}/address")
+        fill_in("lettings-log-postcode-full-field", with: "")
         click_button("Save and continue")
-        expect(page).to have_current_path("/lettings-logs/#{id}/do-you-know-the-local-authority")
+        expect(page).to have_current_path("/lettings-logs/#{id}/address")
+        expect(page).to have_selector(".govuk-error-summary__title")
       end
 
       it "does not show question if the answer could be inferred" do
         stub_request(:get, /api\.postcodes\.io/)
           .to_return(status: 200, body: "{\"status\":200,\"result\":{\"admin_district\":\"Manchester\", \"codes\":{\"admin_district\": \"E08000003\"}}}", headers: {})
 
-        visit("/lettings-logs/#{id}/property-postcode")
-        fill_in("lettings-log-postcode-full-field", with: "P0 5ST")
-        click_button("Save and continue")
-        expect(page).to have_current_path("/lettings-logs/#{id}/property-wheelchair-accessible")
+        fill_in_address("P0 5ST")
+        expect(page).to have_current_path("/lettings-logs/#{id}/property-unit-type")
       end
     end
 
     context "when answer is invalid" do
+      let(:startdate) { Time.zone.local(current_collection_start_year, 4, 10) }
+      let(:formatted_startdate) { startdate.strftime("%d/%m/%Y") }
+
       it "shows error with invalid value in the field" do
-        visit("/lettings-logs/#{id}/property-postcode")
+        visit("/lettings-logs/#{id}/address")
         fill_in("lettings-log-postcode-full-field", with: "FAKE_POSTCODE")
         click_button("Save and continue")
 
-        expect(page).to have_current_path("/lettings-logs/#{id}/property-postcode")
+        expect(page).to have_current_path("/lettings-logs/#{id}/address")
         expect(find("#lettings-log-postcode-full-field-error").value).to eq("FAKE_POSTCODE")
       end
 
       it "does not reset the displayed date if it's an invalid date" do
-        lettings_log.update!(startdate: "2021/10/13")
+        lettings_log.update!(startdate:)
         visit("/lettings-logs/#{id}/tenancy-start-date")
         fill_in("lettings_log[startdate]", with: "0/32/202")
         click_button("Save and continue")
 
         expect(page).to have_current_path("/lettings-logs/#{id}/tenancy-start-date")
-        expect(find_field("lettings_log[startdate]").value).to eq("13/10/2021")
+        expect(find_field("lettings_log[startdate]").value).to eq(formatted_startdate)
       end
 
       it "displays the entered date if it's in a valid format" do
-        lettings_log.update!(startdate: "2021/10/13")
+        lettings_log.update!(startdate:)
         visit("/lettings-logs/#{id}/tenancy-start-date")
         fill_in("lettings_log[startdate]", with: "1/12/0202")
         click_button("Save and continue")

@@ -2,18 +2,23 @@ require "rails_helper"
 require_relative "../../request_helper"
 
 RSpec.describe Form::Subsection, type: :model do
-  subject(:subsection) { described_class.new(subsection_id, subsection_definition, section) }
+  subject(:subsection) do
+    built_subsection = build(:subsection, id: subsection_id)
+    built_subsection.label = "Household characteristics"
+    built_subsection.section = section
+    built_subsection.pages = [
+      build(:page, :with_question, id: "tenant_code", question_id: "tenancycode", subsection: built_subsection),
+      build(:page, id: "person_1", subsection: built_subsection).tap do |page|
+        page.questions = %w[age1 sex1].map { |question_id| build(:question, id: question_id, page:) }
+      end,
+    ]
+    built_subsection
+  end
 
   let(:lettings_log) { FactoryBot.build(:lettings_log) }
   let(:form) { instance_double(Form, conditional_question_conditions: []) }
   let(:section) { instance_double(Form::Section, form:) }
   let(:subsection_id) { "household_characteristics" }
-  let(:subsection_definition) do
-    {
-      "label" => "Household characteristics",
-      "pages" => [["tenant_code", { "questions" => { "tenancycode" => {} } }], ["person_1", { "questions" => { "age1" => {}, "sex1" => {} } }]],
-    }
-  end
 
   it "has an id" do
     expect(subsection.id).to eq(subsection_id)

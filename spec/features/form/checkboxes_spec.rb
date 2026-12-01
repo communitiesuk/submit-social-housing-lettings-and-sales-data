@@ -15,11 +15,8 @@ RSpec.describe "Checkboxes" do
   let(:id) { lettings_log.id }
 
   around do |example|
-    Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-      Singleton.__init__(FormHandler)
-      example.run
-    end
-    Timecop.return
+    Singleton.__init__(FormHandler)
+    example.run
     Singleton.__init__(FormHandler)
   end
 
@@ -31,32 +28,34 @@ RSpec.describe "Checkboxes" do
 
   context "when exclusive checkbox is selected", :js do
     it "deselects all other checkboxes" do
-      visit("/lettings-logs/#{id}/accessibility-requirements")
-      page.check("lettings-log-accessibility-requirements-housingneeds-a-field", allow_label_click: true)
+      visit("/lettings-logs/#{id}/allocation-system")
+      page.check("lettings-log-letting-allocation-cbl-field", allow_label_click: true)
       click_button("Save and continue")
 
       lettings_log.reload
-      expect(lettings_log["housingneeds_a"]).to eq(1)
+      expect(lettings_log["cbl"]).to eq(1)
 
-      visit("/lettings-logs/#{id}/accessibility-requirements")
-      page.check("lettings-log-accessibility-requirements-housingneeds-h-field", allow_label_click: true)
+      visit("/lettings-logs/#{id}/allocation-system")
+      page.check("lettings-log-letting-allocation-letting-allocation-unknown-field", allow_label_click: true)
       click_button("Save and continue")
 
       lettings_log.reload
-      expect(lettings_log["housingneeds_a"]).to eq(0)
-      expect(lettings_log["housingneeds_h"]).to eq(1)
+      expect(lettings_log["cbl"]).to eq(0)
+      expect(lettings_log["letting_allocation_unknown"]).to eq(1)
     end
   end
 
   context "when a checkbox question is submitted with invalid answers" do
     before do
-      lettings_log.illness = 100
+      lettings_log.illness = 1
       lettings_log.save!(validate: false)
-      allow(lettings_log).to receive(:update).and_return(false)
+      # The page is only routed to when illness is 1, which is also what makes the condition effects valid,
+      # so force the validation to fail to check that errors are displayed and the selections persisted
+      allow_any_instance_of(LettingsLogValidator).to receive(:household_no_illness?).and_return(true) # rubocop:disable RSpec/AnyInstance
     end
 
     it "shows an error summary" do
-      visit("/lettings-logs/#{id}/condition-effects")
+      visit("/lettings-logs/#{id}/health-condition-effects")
       page.check("lettings-log-condition-effects-illness-type-1-field")
       page.check("lettings-log-condition-effects-illness-type-2-field")
       click_button("Save and continue")
@@ -64,7 +63,7 @@ RSpec.describe "Checkboxes" do
     end
 
     it "persists the original selections" do
-      visit("/lettings-logs/#{id}/condition-effects")
+      visit("/lettings-logs/#{id}/health-condition-effects")
       page.check("lettings-log-condition-effects-illness-type-1-field")
       page.check("lettings-log-condition-effects-illness-type-2-field")
       click_button("Save and continue")

@@ -1,7 +1,12 @@
 require "rails_helper"
 
 RSpec.describe Form::Page, type: :model do
-  subject(:page) { described_class.new(page_id, page_definition, subsection) }
+  subject(:page) do
+    built_page = build(:page, id: page_id, subsection:)
+    questions.each { |question| question.page = built_page }
+    built_page.questions = questions
+    built_page
+  end
 
   let(:user) { FactoryBot.create(:user) }
   let(:lettings_log) { FactoryBot.build(:lettings_log) }
@@ -11,30 +16,17 @@ RSpec.describe Form::Page, type: :model do
   let(:form) { instance_double(Form, depends_on_met:, type: "form-type", start_date: Time.utc(2024, 12, 25)) }
   let(:subsection) { instance_double(Form::Subsection, depends_on:, enabled?: enabled, form:, id: "subsection-id", copy_key: "subsection-copy-key") }
   let(:page_id) { "net_income" }
-  let(:questions) { [["earnings", { "conditional_for" => { "age1": nil }, "type" => "radio" }], %w[incfreq]] }
-  let(:page_definition) do
-    {
-      "header" => "Test header",
-      "description" => "Some extra text for the page",
-      "questions" => questions,
-    }
-  end
+  let(:questions) { [build(:question, id: "earnings", conditional_for: { age1: nil }, type: "radio"), build(:question, id: "incfreq")] }
 
   it "has an id" do
     expect(page.id).to eq(page_id)
   end
 
   it "sets copy_key in the default style" do
-    expect(page.copy_key).to eq("#{form.type}.#{subsection.copy_key}.#{questions[0][0]}")
+    expect(page.copy_key).to eq("#{form.type}.#{subsection.copy_key}.#{questions[0].id}")
   end
 
   context "when header is not provided" do
-    let(:page_definition) do
-      {
-        "questions" => questions,
-      }
-    end
-
     context "and translation is present" do
       before do
         allow(I18n).to receive_messages(t: "page header copy", exists?: true)
@@ -56,14 +48,6 @@ RSpec.describe Form::Page, type: :model do
     end
   end
 
-  it "has a header" do
-    expect(page.header).to eq("Test header")
-  end
-
-  it "has a description" do
-    expect(page.description).to eq("Some extra text for the page")
-  end
-
   it "has questions" do
     expected_questions = %w[earnings incfreq]
     expect(page.questions.map(&:id)).to eq(expected_questions)
@@ -83,7 +67,7 @@ RSpec.describe Form::Page, type: :model do
     end
 
     context "when it has interruption_screen question" do
-      let(:questions) { [["earnings", { "type" => "interruption_screen" }]] }
+      let(:questions) { [build(:question, id: "earnings", type: "interruption_screen")] }
 
       it "returns true" do
         expect(page.interruption_screen?).to be true

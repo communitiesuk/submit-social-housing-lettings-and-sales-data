@@ -9,7 +9,7 @@ RSpec.describe CheckErrorsController, type: :request do
   describe "check errors page" do
     context "when user is not signed in" do
       it "redirects to sign in page for lettings" do
-        post "/lettings-logs/#{lettings_log.id}/net-income", params: {}
+        post "/lettings-logs/#{lettings_log.id}/income-amount", params: {}
         expect(response).to redirect_to("/account/sign-in")
       end
 
@@ -27,7 +27,7 @@ RSpec.describe CheckErrorsController, type: :request do
       end
 
       it "renders page not found for lettings" do
-        post "/lettings-logs/#{lettings_log.id}/net-income", params: {}
+        post "/lettings-logs/#{lettings_log.id}/income-amount", params: {}
         expect(response).to have_http_status(:not_found)
       end
 
