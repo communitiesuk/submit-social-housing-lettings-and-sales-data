@@ -29,7 +29,7 @@ class Form::Sales::Questions::PersonAgeKnown < ::Form::Question
 
   BASE_QUESTION_NUMBERS = { 2023 => 29, 2024 => 31, 2025 => 29, 2026 => 30 }.freeze
   def question_number
-    base_question_number = BASE_QUESTION_NUMBERS[form.start_date.year] || BASE_QUESTION_NUMBERS[BASE_QUESTION_NUMBERS.keys.max]
+    base_question_number = get_question_number_from_hash(BASE_QUESTION_NUMBERS)
 
     base_question_number + (form.person_question_count * @person_index)
   end

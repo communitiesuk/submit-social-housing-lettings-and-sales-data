@@ -29,6 +29,12 @@ class Form
       new_logs_end_date: Time.zone.local(2027, 7, 3),
       edit_end_date: Time.zone.local(2027, 7, 31),
     },
+    # 2027 dates are TBC, will need updating when they are confirmed.
+    2027 => {
+      submission_deadline: Time.zone.local(2028, 6, 4),
+      new_logs_end_date: Time.zone.local(2028, 7, 3),
+      edit_end_date: Time.zone.local(2028, 7, 31),
+    },
     :default => {
       submission_deadline: ->(start_year) { Time.zone.local(start_year + 1, 6, 1) },
       new_logs_end_date: ->(start_year) { Time.zone.local(start_year + 1, 12, 31) },
@@ -358,6 +364,10 @@ class Form
 
   def start_year_2026_or_later?
     start_date && start_date.year >= 2026
+  end
+
+  def start_year_2027_or_later?
+    start_date && start_date.year >= 2027
   end
 
   def person_question_count
