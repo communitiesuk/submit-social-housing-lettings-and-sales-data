@@ -358,7 +358,7 @@ GEM
       activesupport (>= 3.0.0)
     raabro (1.5.0)
     racc (1.8.1)
-    rack (3.1.23)
+    rack (3.1.24)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
     rack-mini-profiler (3.3.1)
@@ -618,7 +618,7 @@ DEPENDENCIES
   pry-byebug
   puma (~> 7.2.1)
   pundit
-  rack (~> 3.1.20)
+  rack (~> 3.1.24)
   rack-attack
   rack-mini-profiler (~> 3.3.0)
   rails (~> 8.1.4)
