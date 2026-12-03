@@ -4,7 +4,7 @@ class Form::Sales::Pages::AddressSearch < ::Form::Page
     @id = "address_search"
     @copy_key = "sales.property_information.address_search"
     @depends_on = [{ "manual_address_entry_selected" => false }]
-    @question_number = QUESTION_NUMBER_FROM_YEAR[form.start_date.year] || QUESTION_NUMBER_FROM_YEAR[QUESTION_NUMBER_FROM_YEAR.keys.max]
+    @question_number = get_question_number_from_hash(QUESTION_NUMBER_FROM_YEAR)
   end
 
   def questions

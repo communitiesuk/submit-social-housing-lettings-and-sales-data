@@ -1,4 +1,6 @@
 class Form::Page
+  include Form::QuestionNumberLookup
+
   attr_accessor :id, :header_partial, :description, :questions, :depends_on, :title_text,
                 :informative_text, :subsection, :hide_subsection_label, :next_unresolved_page_id,
                 :skip_text, :interruption_screen_question_ids, :submit_text, :question_number
