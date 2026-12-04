@@ -110,8 +110,6 @@ class BulkUpload < ApplicationRecord
                    "Year2025"
                  when 2024
                    "Year2024"
-                 when 2023
-                   "Year2023"
                  else
                    raise "unknown year"
                  end

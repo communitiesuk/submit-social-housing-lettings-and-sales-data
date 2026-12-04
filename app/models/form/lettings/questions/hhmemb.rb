@@ -12,5 +12,5 @@ class Form::Lettings::Questions::Hhmemb < ::Form::Question
     @check_answers_card_title = "Household" if form.start_year_2026_or_later?
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 31, 2024 => 30, 2025 => 30, 2026 => 29 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 30, 2025 => 30, 2026 => 29 }.freeze
 end

@@ -17,7 +17,6 @@ class Form::Sales::Questions::NationalityAll < ::Form::Question
   end
 
   QUESTION_NUMBER_FROM_YEAR_AND_BUYER_INDEX = {
-    2023 => { 1 => 24, 2 => 32 },
     2024 => { 1 => 26, 2 => 34 },
     2025 => { 1 => 24, 2 => 32 },
     2026 => { 1 => 26, 2 => 35 },

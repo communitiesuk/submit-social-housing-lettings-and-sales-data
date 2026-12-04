@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failures do
   before do
-    Timecop.freeze(Time.zone.local(2023, 1, 10))
+    Timecop.freeze(Time.zone.local(year, 1, 10))
     allow(view).to receive(:current_user).and_return(user)
     assign(:organisation, organisation)
     assign(:data_protection_confirmation, data_protection_confirmation)
@@ -12,6 +12,7 @@ RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failu
     Timecop.return
   end
 
+  let(:year) { Time.zone.today.year }
   let(:fragment) { Capybara::Node::Simple.new(rendered) }
   let(:organisation) { user.organisation }
   let(:data_protection_confirmation) { nil }
@@ -22,7 +23,7 @@ RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failu
     it "renders dynamic content" do
       render
       # current date
-      expect(fragment).to have_content("10th day of January 2023")
+      expect(fragment).to have_content("10th day of January #{year}")
       # dpo name
       expect(fragment).to have_content("Name: #{user.name}")
       # org details
@@ -61,7 +62,7 @@ RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failu
         expect(fragment).not_to have_button(text: "Accept this agreement")
         expect(fragment).not_to have_link(text: "Cancel", href: "/organisations/#{organisation.id}/details")
         # sees signed_at date
-        expect(fragment).to have_content("9th day of January 2023")
+        expect(fragment).to have_content("9th day of January #{year}")
         # Shows DPO and org details in 12.2
         expect(fragment).to have_content("12.2. For #{organisation.name}: Name: #{dpo.name}, Postal Address: #{organisation.address_row}, E-mail address: #{dpo.email}, Telephone number: #{organisation.phone}")
       end
@@ -104,7 +105,7 @@ RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failu
           expect(fragment).not_to have_button(text: "Accept this agreement")
           expect(fragment).not_to have_link(text: "Cancel", href: "/organisations/#{organisation.id}/details")
           # sees signed_at date
-          expect(fragment).to have_content("9th day of January 2023")
+          expect(fragment).to have_content("9th day of January #{year}")
           # Shows DPO and org details in 12.2
           expect(fragment).to have_content("12.2. For #{organisation.name}: Name: #{dpo.name}, Postal Address: #{organisation.address_row}, Telephone number: #{organisation.phone}")
         end
@@ -146,7 +147,7 @@ RSpec.describe "organisations/data_sharing_agreement.html.erb", :aggregate_failu
       it "renders dynamic content" do
         render
         # sees signed_at date
-        expect(fragment).to have_content("9th day of January 2023")
+        expect(fragment).to have_content("9th day of January #{year}")
         # dpo name placedholder
         expect(fragment).to have_content("Name: #{dpo.name}")
         # org details

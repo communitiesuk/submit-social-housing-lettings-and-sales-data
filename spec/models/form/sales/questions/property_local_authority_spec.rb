@@ -344,8 +344,8 @@ RSpec.describe Form::Sales::Questions::PropertyLocalAuthority, type: :model do
     end
   end
 
-  context "with 2023/24 form" do
-    let(:start_date) { Time.utc(2023, 4, 1) }
+  context "with 2024/25 form" do
+    let(:start_date) { Time.utc(2024, 4, 1) }
 
     it "has the correct answer_options" do
       expect(question.answer_options).to eq({
@@ -651,24 +651,16 @@ RSpec.describe Form::Sales::Questions::PropertyLocalAuthority, type: :model do
   end
 
   describe "has the correct hidden_in_check_answers" do
-    context "when saledate.year before 2023" do
-      let(:log) { build(:sales_log, saledate: Time.zone.parse("2022-07-01")) }
+    context "when la is not inferred" do
+      let(:log) { build(:sales_log, saledate: Time.zone.parse("2024-07-01")) }
 
       it "returns false" do
         expect(question.hidden_in_check_answers?(log)).to be(false)
       end
     end
 
-    context "when saledate.year >= 2023" do
-      let(:log) { build(:sales_log, saledate: Time.zone.parse("2023-07-01")) }
-
-      it "returns true" do
-        expect(question.hidden_in_check_answers?(log)).to be(false)
-      end
-    end
-
-    context "when saledate.year >= 2023 and la inferred" do
-      let(:log) { build(:sales_log, saledate: Time.zone.parse("2023-07-01")) }
+    context "when la is inferred" do
+      let(:log) { build(:sales_log, saledate: Time.zone.parse("2024-07-01")) }
 
       before do
         allow(log).to receive(:is_la_inferred?).and_return(true)

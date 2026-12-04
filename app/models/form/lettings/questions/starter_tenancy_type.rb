@@ -39,5 +39,5 @@ class Form::Lettings::Questions::StarterTenancyType < ::Form::Question
     }.freeze
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 27, 2024 => 27, 2025 => 28, 2026 => 27 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 27, 2025 => 28, 2026 => 27 }.freeze
 end

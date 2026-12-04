@@ -58,10 +58,10 @@ class FormHandler
 
   def sales_forms
     @sales_forms ||= {
-      "current_sales" => Form.new(nil, current_collection_start_year, SALES_SECTIONS, "sales"),
-      "previous_sales" => Form.new(nil, previous_collection_start_year, SALES_SECTIONS, "sales"),
-      "next_sales" => Form.new(nil, next_collection_start_year, SALES_SECTIONS, "sales"),
-      "archived_sales" => Form.new(nil, previous_collection_start_year - 1, SALES_SECTIONS, "sales"),
+      "current_sales" => Form.new(current_collection_start_year, SALES_SECTIONS, "sales"),
+      "previous_sales" => Form.new(previous_collection_start_year, SALES_SECTIONS, "sales"),
+      "next_sales" => Form.new(next_collection_start_year, SALES_SECTIONS, "sales"),
+      "archived_sales" => Form.new(previous_collection_start_year - 1, SALES_SECTIONS, "sales"),
     }
     if @sales_forms.count { |_name, form| Time.zone.now.between?(form.start_date, form.edit_end_date) } == 1
       @sales_forms.delete("archived_sales")
@@ -100,33 +100,18 @@ class FormHandler
 
   def get_lettings_forms
     forms = {}
-    directories.each do |directory|
-      Dir.glob("#{directory}/*.json").each do |form_path|
-        form = Form.new(form_path)
-
-        form_to_set = form_name_from_start_year(form.start_date.year, "lettings")
-        forms[form_to_set] = form if form_to_set && forms[form_to_set].blank?
-      end
+    forms["previous_lettings"] = Form.new(previous_collection_start_year, LETTINGS_SECTIONS, "lettings")
+    if current_collection_start_year >= 2025
+      forms["archived_lettings"] = Form.new(previous_collection_start_year - 1, LETTINGS_SECTIONS, "lettings")
     end
-
-    if forms["previous_lettings"].blank? && current_collection_start_year >= 2022
-      forms["previous_lettings"] = Form.new(nil, previous_collection_start_year, LETTINGS_SECTIONS, "lettings")
-    end
-    if forms["archived_lettings"].blank? && current_collection_start_year >= 2025
-      forms["archived_lettings"] = Form.new(nil, previous_collection_start_year - 1, LETTINGS_SECTIONS, "lettings")
-    end
-    forms["current_lettings"] = Form.new(nil, current_collection_start_year, LETTINGS_SECTIONS, "lettings") if forms["current_lettings"].blank?
-    forms["next_lettings"] = Form.new(nil, next_collection_start_year, LETTINGS_SECTIONS, "lettings") if forms["next_lettings"].blank?
+    forms["current_lettings"] = Form.new(current_collection_start_year, LETTINGS_SECTIONS, "lettings")
+    forms["next_lettings"] = Form.new(next_collection_start_year, LETTINGS_SECTIONS, "lettings")
 
     if forms.count { |_name, form| Time.zone.now.between?(form.start_date, form.edit_end_date) } == 1
       forms.delete("archived_lettings")
     end
 
-    if Rails.env.test?
-      forms.merge({ fake_lettings_2021: Form.new("spec/fixtures/forms/2021_2022.json"), real_lettings_2021: Form.new("config/forms/2021_2022.json") })
-    else
-      forms
-    end
+    forms
   end
 
   def lettings_form_for_start_year(year)
@@ -179,12 +164,10 @@ class FormHandler
   end
 
   def use_fake_forms!(fake_forms = nil)
-    @directories = ["spec/fixtures/forms"]
     @forms = fake_forms || get_all_forms
   end
 
   def use_real_forms!
-    @directories = ["config/forms"]
     @lettings_forms = get_lettings_forms
     @forms = get_all_forms
   end
@@ -245,9 +228,5 @@ private
 
   def get_all_forms
     lettings_forms.merge(sales_forms)
-  end
-
-  def directories
-    @directories ||= Rails.env.test? ? ["spec/fixtures/forms"] : ["config/forms"]
   end
 end

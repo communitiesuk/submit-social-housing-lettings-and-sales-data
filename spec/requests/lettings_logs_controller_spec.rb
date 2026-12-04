@@ -470,95 +470,70 @@ RSpec.describe LettingsLogsController, type: :request do
           end
 
           context "with year filter" do
-            around do |example|
-              Timecop.freeze(2022, 3, 1) do
-                example.run
-              end
-            end
-
-            let!(:lettings_log_2021) do
+            let!(:lettings_log_previous_year) do
               lettings_log = FactoryBot.build(:lettings_log, :in_progress,
                                               assigned_to: user,
-                                              startdate: Time.zone.local(2022, 3, 1))
+                                              startdate: previous_collection_start_date + 1.month)
               lettings_log.save!(validate: false)
               lettings_log
             end
 
-            let!(:lettings_log_2022) do
+            let!(:lettings_log_current_year) do
               lettings_log = FactoryBot.build(:lettings_log, :completed,
                                               owning_organisation: organisation,
-                                              mrcdate: Time.zone.local(2022, 2, 1),
-                                              startdate: Time.zone.local(2022, 12, 1),
-                                              tenancy: 6,
                                               managing_organisation: organisation)
               lettings_log.save!(validate: false)
               lettings_log
             end
 
             it "shows lettings logs for multiple selected years" do
-              get "/lettings-logs?years[]=2021&years[]=2022", headers:, params: {}
-              expect(page).to have_link(lettings_log_2021.id.to_s)
-              expect(page).to have_link(lettings_log_2022.id.to_s)
+              get "/lettings-logs?years[]=#{previous_collection_start_year}&years[]=#{current_collection_start_year}", headers:, params: {}
+              expect(page).to have_link(lettings_log_previous_year.id.to_s)
+              expect(page).to have_link(lettings_log_current_year.id.to_s)
             end
 
             it "shows lettings logs for one selected year" do
-              get "/lettings-logs?years[]=2021", headers:, params: {}
-              expect(page).to have_link(lettings_log_2021.id.to_s)
-              expect(page).not_to have_link(lettings_log_2022.id.to_s)
+              get "/lettings-logs?years[]=#{previous_collection_start_year}", headers:, params: {}
+              expect(page).to have_link(lettings_log_previous_year.id.to_s)
+              expect(page).not_to have_link(lettings_log_current_year.id.to_s)
             end
           end
 
           context "with year and status filter" do
-            before do
-              Timecop.freeze(Time.zone.local(2022, 3, 1))
-              Singleton.__init__(FormHandler)
-              lettings_log_2021.update!(startdate: Time.zone.local(2022, 3, 1))
-              Timecop.freeze(Time.zone.local(2022, 12, 1))
+            let!(:lettings_log_previous_year) do
+              lettings_log = FactoryBot.build(:lettings_log, :in_progress,
+                                              owning_organisation: organisation,
+                                              managing_organisation: organisation,
+                                              assigned_to: user,
+                                              startdate: previous_collection_start_date + 1.month)
+              lettings_log.save!(validate: false)
+              lettings_log
             end
-
-            after do
-              Timecop.unfreeze
+            let!(:lettings_log_current_year) do
+              FactoryBot.create(:lettings_log, :completed,
+                                owning_organisation: organisation,
+                                managing_organisation: organisation,
+                                assigned_to: user)
             end
-
-            let!(:lettings_log_2021) do
+            let!(:lettings_log_current_year_in_progress) do
               FactoryBot.create(:lettings_log, :in_progress,
                                 owning_organisation: organisation,
                                 managing_organisation: organisation,
                                 assigned_to: user)
             end
-            let!(:lettings_log_2022) do
-              FactoryBot.create(:lettings_log, :completed,
-                                owning_organisation: organisation,
-                                mrcdate: Time.zone.local(2022, 2, 1),
-                                startdate: Time.zone.local(2022, 12, 1),
-                                voiddate: Time.zone.local(2022, 2, 1),
-                                tenancy: 6,
-                                managing_organisation: organisation,
-                                assigned_to: user)
-            end
-            let!(:lettings_log_2022_in_progress) do
-              FactoryBot.build(:lettings_log, :in_progress,
-                               owning_organisation: organisation,
-                               mrcdate: Time.zone.local(2022, 2, 1),
-                               startdate: Time.zone.local(2022, 12, 1),
-                               tenancy: 6,
-                               managing_organisation: organisation,
-                               tenancycode: nil,
-                               assigned_to: user)
-            end
 
             it "shows lettings logs for multiple selected statuses and years" do
-              get "/lettings-logs?years[]=2021&years[]=2022&status[]=in_progress&status[]=completed", headers:, params: {}
-              expect(page).to have_link(lettings_log_2021.id.to_s)
-              expect(page).to have_link(lettings_log_2022.id.to_s)
-              expect(page).to have_link(lettings_log_2022_in_progress.id.to_s)
+              get "/lettings-logs?years[]=#{previous_collection_start_year}&years[]=#{current_collection_start_year}&status[]=in_progress&status[]=completed", headers:, params: {}
+              expect(page).to have_link(lettings_log_previous_year.id.to_s)
+              expect(page).to have_link(lettings_log_current_year.id.to_s)
+              expect(page).to have_link(lettings_log_current_year_in_progress.id.to_s)
             end
 
             it "shows lettings logs for one selected status" do
-              get "/lettings-logs?years[]=2022&status[]=in_progress", headers:, params: {}
-              expect(page).to have_link(lettings_log_2022_in_progress.id.to_s)
-              expect(page).not_to have_link(lettings_log_2021.id.to_s)
-              expect(page).not_to have_link(lettings_log_2022.id.to_s)
+              get "/lettings-logs?years[]=#{current_collection_start_year}&status[]=in_progress", headers:, params: {}
+              expect(page).to have_link(lettings_log_current_year_in_progress.id.to_s)
+              expect(page).not_to have_link(lettings_log_previous_year.id.to_s)
+              expect(page).not_to have_link(lettings_log_current_year.id.to_s)
             end
           end
 
@@ -1031,14 +1006,7 @@ RSpec.describe LettingsLogsController, type: :request do
 
           context "when there are multiple sets of duplicates" do
             before do
-              Timecop.freeze(Time.zone.local(2024, 3, 1))
-              Singleton.__init__(FormHandler)
               FactoryBot.create_list(:sales_log, 2, :duplicate, owning_organisation: user.organisation, assigned_to: user)
-            end
-
-            after do
-              Timecop.return
-              Singleton.__init__(FormHandler)
             end
 
             it "displays the correct copy in the banner" do
@@ -1603,15 +1571,6 @@ RSpec.describe LettingsLogsController, type: :request do
     end
 
     context "with an invalid lettings log params" do
-      around do |example|
-        Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-          Singleton.__init__(FormHandler)
-          example.run
-        end
-        Timecop.return
-        Singleton.__init__(FormHandler)
-      end
-
       let(:params) { { age1: 200 } }
 
       it "returns 422" do

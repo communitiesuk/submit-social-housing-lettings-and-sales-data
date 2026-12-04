@@ -19,8 +19,6 @@ class Form::Lettings::Questions::PersonPartner < ::Form::Question
 
   def question_number
     base_question_number = case form.start_date.year
-                           when 2023
-                             30
                            when 2024
                              29
                            when 2025

@@ -30,8 +30,6 @@ gem "notifications-ruby-client"
 gem "stimulus-rails"
 # Spreadsheet parsing
 gem "roo"
-# Json Schema
-gem "json-schema"
 # Authentication
 gem "devise"
 # Two-factor Authentication for devise models.

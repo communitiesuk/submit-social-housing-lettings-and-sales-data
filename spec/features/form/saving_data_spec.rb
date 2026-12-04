@@ -3,11 +3,8 @@ require_relative "helpers"
 
 RSpec.describe "Form Saving Data" do
   around do |example|
-    Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-      Singleton.__init__(FormHandler)
-      example.run
-    end
-    Timecop.return
+    Singleton.__init__(FormHandler)
+    example.run
     Singleton.__init__(FormHandler)
   end
 
@@ -18,21 +15,23 @@ RSpec.describe "Form Saving Data" do
       :lettings_log,
       :in_progress,
       assigned_to: user,
+      period: 1,
     )
   end
   let(:id) { lettings_log.id }
   let(:lettings_log_with_checkbox_questions_answered) do
     FactoryBot.create(
       :lettings_log, :in_progress,
-      housingneeds_a: 1,
+      reasonpref: 1,
+      rp_homeless: 1,
       assigned_to: user
     )
   end
   let(:question_answers) do
     {
-      tenancycode: { type: "text", answer: "BZ737", path: "tenant-code-test" },
-      age1: { type: "numeric", answer: 25, path: "person_1_age" },
-      sex1: { type: "radio", answer: { "F" => "Female" }, path: "person_1_gender" },
+      tenancycode: { type: "text", answer: "BZ737", path: "tenant-code" },
+      age1: { type: "numeric", answer: 25, path: "lead-tenant-age", choose_first: "lettings-log-age1-known-0-field" },
+      sexrab1: { type: "radio", answer: { "F" => "Female" }, path: "lead-tenant-sex-registered-at-birth" },
     }
   end
 
@@ -48,6 +47,7 @@ RSpec.describe "Form Saving Data" do
       path = hsh[:path]
       original_value = lettings_log.send(question)
       visit("/lettings-logs/#{id}/#{path.to_s.dasherize}")
+      choose(hsh[:choose_first]) if hsh[:choose_first]
       case type
       when "text"
         fill_in("lettings-log-#{question.to_s.dasherize}-field", with: answer)
@@ -63,7 +63,7 @@ RSpec.describe "Form Saving Data" do
   end
 
   it "updates total value of the rent", :js do
-    visit("/lettings-logs/#{id}/rent")
+    visit("/lettings-logs/#{id}/rent-weekly")
 
     fill_in("lettings-log-brent-field", with: 3.02)
     expect(page.find("#lettings-log-tcharge-field")).to have_content("3.02")
@@ -79,23 +79,23 @@ RSpec.describe "Form Saving Data" do
   end
 
   it "displays number answers in inputs if they are already saved" do
-    visit("/lettings-logs/#{id}/property-postcode")
+    visit("/lettings-logs/#{id}/address")
     expect(page).to have_field("lettings-log-postcode-full-field", with: lettings_log.postcode_full)
   end
 
   it "displays text answers in inputs if they are already saved" do
-    visit("/lettings-logs/#{id}/person-1-age")
+    visit("/lettings-logs/#{id}/lead-tenant-age")
     expect(page).to have_field("lettings-log-age1-field", with: "17")
   end
 
   it "displays checkbox answers in inputs if they are already saved" do
-    visit("/lettings-logs/#{lettings_log_with_checkbox_questions_answered.id.to_s.dasherize}/accessibility-requirements")
+    visit("/lettings-logs/#{lettings_log_with_checkbox_questions_answered.id.to_s.dasherize}/reasonable-preference-reason")
     expect(page).to have_checked_field(
-      "lettings-log-accessibility-requirements-housingneeds-a-field",
+      "lettings-log-reasonable-preference-reason-rp-homeless-field",
       visible: :all,
     )
     expect(page).to have_unchecked_field(
-      "lettings-log-accessibility-requirements-housingneeds-b-field",
+      "lettings-log-reasonable-preference-reason-rp-insan-unsat-field",
       visible: :all,
     )
   end

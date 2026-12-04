@@ -4,7 +4,7 @@ RSpec.describe Form::Lettings::Questions::PreviousTenureRenewal, type: :model do
   subject(:question) { described_class.new(nil, nil, page) }
 
   let(:start_year_after_2025) { false }
-  let(:page) { instance_double(Form::Page, subsection: instance_double(Form::Subsection, form: instance_double(Form, start_date: Time.zone.local(2023, 4, 1), start_year_2025_or_later?: start_year_after_2025))) }
+  let(:page) { instance_double(Form::Page, subsection: instance_double(Form::Subsection, form: instance_double(Form, start_date: Time.zone.local(2024, 4, 1), start_year_2025_or_later?: start_year_after_2025))) }
 
   it "has the correct id" do
     expect(question.id).to eq("prevten")

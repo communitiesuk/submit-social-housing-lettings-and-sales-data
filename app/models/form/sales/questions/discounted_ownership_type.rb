@@ -29,8 +29,8 @@ class Form::Sales::Questions::DiscountedOwnershipType < ::Form::Question
   }.freeze
 
   def guidance_partial
-    "discounted_ownership_type_definitions" if form.start_date.year >= 2023
+    "discounted_ownership_type_definitions"
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 5, 2024 => 7, 2025 => 8, 2026 => 8 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 7, 2025 => 8, 2026 => 8 }.freeze
 end

@@ -47,9 +47,6 @@ class Log < ApplicationRecord
   scope :assigned_to, ->(user) { where(assigned_to: user) }
   scope :imported, -> { where.not(old_id: nil) }
   scope :not_imported, -> { where(old_id: nil) }
-  scope :has_old_form_id, -> { where.not(old_form_id: nil) }
-  scope :imported_2023_with_old_form_id, -> { imported.filter_by_year(2023).has_old_form_id }
-  scope :imported_2023, -> { imported.filter_by_year(2023) }
   scope :filter_by_organisation, lambda { |orgs, _user = nil|
     owned = unscoped { where(owning_organisation: orgs).select(:id) }
     managed = unscoped { where(managing_organisation: orgs).select(:id) }

@@ -4,10 +4,8 @@ RSpec.describe "form/page" do
   let(:lettings_log) { FactoryBot.create(:lettings_log, :in_progress) }
   let(:form) { lettings_log.form }
   let(:subsection) { form.get_subsection("income_and_benefits") }
-  let(:page) { form.get_page("net_income") }
+  let(:page) { form.get_page("income_amount") }
   let(:question) { page.questions.find { |q| q.id == "earnings" } }
-  let(:initial_page_attributes) { { description: nil, hide_subsection_label: nil } }
-  let(:initial_question_attributes) { { type: "numeric", answer_options: nil, prefix: "£", suffix: " every week" } }
   let(:page_attributes) { {} }
   let(:question_attributes) { {} }
 
@@ -18,10 +16,9 @@ RSpec.describe "form/page" do
   end
 
   around do |example|
-    Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-      Singleton.__init__(FormHandler)
-      example.run
-    end
+    Singleton.__init__(FormHandler)
+    example.run
+    Singleton.__init__(FormHandler)
   end
 
   before do
@@ -33,13 +30,6 @@ RSpec.describe "form/page" do
     assign_attributes(page, page_attributes)
     assign_attributes(question, question_attributes)
     render
-  end
-
-  after do
-    # Revert any changes we've made to avoid affecting other specs as the form,
-    # subsection, page, question objects being acted on are in memory
-    assign_attributes(page, initial_page_attributes)
-    assign_attributes(question, initial_question_attributes)
   end
 
   context "with a page containing a description" do
@@ -101,7 +91,7 @@ RSpec.describe "form/page" do
   end
 
   context "with a question containing extra guidance" do
-    let(:expected_guidance) { /#{I18n.t('forms.2021.lettings.guidance.what_counts_as_income.content')}/ }
+    let(:expected_guidance) { /#{Regexp.escape(I18n.t("forms.#{form.start_date.year}.lettings.guidance.what_counts_as_income.content"))}/ }
 
     context "with radio type" do
       let(:question_attributes) { { type: "radio", answer_options: { "1": "A", "2": "B" } } }

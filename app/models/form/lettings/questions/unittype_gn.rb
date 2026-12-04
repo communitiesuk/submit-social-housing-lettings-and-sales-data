@@ -18,5 +18,5 @@ class Form::Lettings::Questions::UnittypeGn < ::Form::Question
     "6" => { "value" => "Other" },
   }.freeze
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 19, 2024 => 19, 2025 => 19, 2026 => 19 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 19, 2025 => 19, 2026 => 19 }.freeze
 end

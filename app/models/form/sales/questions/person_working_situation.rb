@@ -29,7 +29,6 @@ class Form::Sales::Questions::PersonWorkingSituation < ::Form::Question
         "9" => {
           "value" => "Child under 16",
           "depends_on" => [
-            { "saledate" => { "operator" => "<", "operand" => Time.zone.local(2024, 4, 1) } },
             { "age#{@person_index}_known" => 1 },
             { "age#{@person_index}_known" => nil },
             { "age#{@person_index}" => { "operator" => "<", "operand" => 16 } },
@@ -53,7 +52,6 @@ class Form::Sales::Questions::PersonWorkingSituation < ::Form::Question
         "9" => {
           "value" => "Child under 16",
           "depends_on" => [
-            { "saledate" => { "operator" => "<", "operand" => Time.zone.local(2024, 4, 1) } },
             { "age#{@person_index}_known" => 1 },
             { "age#{@person_index}_known" => nil },
             { "age#{@person_index}" => { "operator" => "<", "operand" => 16 } },
@@ -63,5 +61,5 @@ class Form::Sales::Questions::PersonWorkingSituation < ::Form::Question
     end
   end
 
-  BASE_QUESTION_NUMBERS = { 2023 => 31, 2024 => 33, 2025 => 31, 2026 => 33 }.freeze
+  BASE_QUESTION_NUMBERS = { 2024 => 33, 2025 => 31, 2026 => 33 }.freeze
 end

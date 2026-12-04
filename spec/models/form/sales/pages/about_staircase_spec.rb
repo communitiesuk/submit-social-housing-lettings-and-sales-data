@@ -19,19 +19,19 @@ RSpec.describe Form::Sales::Pages::AboutStaircase, type: :model do
       allow(subsection.form).to receive(:start_year_2025_or_later?).and_return(false)
     end
 
-    context "when 2022" do
-      let(:start_date) { Time.utc(2022, 2, 8) }
-
-      it "has correct questions" do
-        expect(page.questions.map(&:id)).to eq(%w[stairbought stairowned])
-      end
-    end
-
-    context "when 2023" do
-      let(:start_date) { Time.utc(2023, 2, 8) }
+    context "when 2024" do
+      let(:start_date) { Time.utc(2024, 4, 1) }
 
       it "has correct questions" do
         expect(page.questions.map(&:id)).to eq(%w[stairbought stairowned staircasesale])
+      end
+    end
+
+    context "when 2025" do
+      let(:start_date) { Time.utc(2025, 4, 1) }
+
+      it "has correct questions" do
+        expect(page.questions.map(&:id)).to eq(%w[stairbought stairowned])
       end
     end
   end

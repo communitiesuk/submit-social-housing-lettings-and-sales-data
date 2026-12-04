@@ -1,19 +1,9 @@
 class Form
-  attr_reader :form_definition, :sections, :subsections, :pages, :questions,
+  attr_reader :sections, :subsections, :pages, :questions,
               :start_date, :new_logs_end_date, :submission_deadline, :type, :name, :setup_definition,
               :setup_sections, :form_sections, :unresolved_log_redirect_page_id, :edit_end_date
 
   DEADLINES = {
-    2022 => {
-      submission_deadline: Time.zone.local(2023, 6, 9),
-      new_logs_end_date: Time.zone.local(2023, 11, 20),
-      edit_end_date: Time.zone.local(2023, 11, 20),
-    },
-    2023 => {
-      submission_deadline: Time.zone.local(2024, 6, 7),
-      new_logs_end_date: Time.zone.local(2024, 7, 22),
-      edit_end_date: Time.zone.local(2024, 7, 22),
-    },
     2024 => {
       submission_deadline: Time.zone.local(2025, 6, 6),
       new_logs_end_date: Time.zone.local(2025, 7, 24),
@@ -42,43 +32,19 @@ class Form
     },
   }.freeze
 
-  def initialize(form_path, start_year = "", sections_in_form = [], type = "lettings")
-    if sales_or_start_year_after_2022?(type, start_year)
-      @start_date = Time.zone.local(start_year, 4, 1)
-      @new_logs_end_date = DEADLINES.dig(start_year, :new_logs_end_date) || DEADLINES[:default][:new_logs_end_date].call(start_year)
-      @submission_deadline = DEADLINES.dig(start_year, :submission_deadline) || DEADLINES[:default][:submission_deadline].call(start_year)
-      @setup_sections = type == "sales" ? [Form::Sales::Sections::Setup.new(nil, nil, self)] : [Form::Lettings::Sections::Setup.new(nil, nil, self)]
-      @form_sections = sections_in_form.map { |sec| sec.new(nil, nil, self) }
-      @type = type
-      @sections = setup_sections + form_sections
-      @subsections = sections.flat_map(&:subsections)
-      @pages = subsections.flat_map(&:pages)
-      @questions = pages.flat_map(&:questions)
-      @form_definition = {
-        "form_type" => type,
-        "start_date" => start_date,
-        "end_date" => new_logs_end_date,
-        "sections" => sections,
-      }
-      @unresolved_log_redirect_page_id = "tenancy_start_date" if type == "lettings"
-      @edit_end_date = DEADLINES.dig(start_year, :edit_end_date) || DEADLINES[:default][:edit_end_date].call(start_year)
-    else
-      raise "No form definition file exists for given year".freeze unless File.exist?(form_path)
-
-      @setup_sections = [Form::Lettings::Sections::Setup.new(nil, nil, self)]
-      @form_definition = JSON.parse(File.open(form_path).read)
-      @form_sections = form_definition["sections"].map { |id, s| Form::Section.new(id, s, self) }
-      @type = form_definition["form_type"]
-      @sections =  setup_sections + form_sections
-      @subsections = sections.flat_map(&:subsections)
-      @pages = subsections.flat_map(&:pages)
-      @questions = pages.flat_map(&:questions)
-      @start_date = Time.iso8601(form_definition["start_date"])
-      @new_logs_end_date = Time.zone.local(@start_date.year + 1, 11, 20)
-      @submission_deadline = Time.zone.local(@start_date.year + 1, 6, 9)
-      @edit_end_date = Time.zone.local(@start_date.year + 1, 11, 20)
-      @unresolved_log_redirect_page_id = form_definition["unresolved_log_redirect_page_id"]
-    end
+  def initialize(start_year, sections_in_form = [], type = "lettings")
+    @start_date = Time.zone.local(start_year, 4, 1)
+    @new_logs_end_date = DEADLINES.dig(start_year, :new_logs_end_date) || DEADLINES[:default][:new_logs_end_date].call(start_year)
+    @submission_deadline = DEADLINES.dig(start_year, :submission_deadline) || DEADLINES[:default][:submission_deadline].call(start_year)
+    @setup_sections = type == "sales" ? [Form::Sales::Sections::Setup.new(nil, nil, self)] : [Form::Lettings::Sections::Setup.new(nil, nil, self)]
+    @form_sections = sections_in_form.map { |sec| sec.new(nil, nil, self) }
+    @type = type
+    @sections = setup_sections + form_sections
+    @subsections = sections.flat_map(&:subsections)
+    @pages = subsections.flat_map(&:pages)
+    @questions = pages.flat_map(&:questions)
+    @unresolved_log_redirect_page_id = "tenancy_start_date" if type == "lettings"
+    @edit_end_date = DEADLINES.dig(start_year, :edit_end_date) || DEADLINES[:default][:edit_end_date].call(start_year)
     @name = "#{start_date.year}_#{new_logs_end_date.year}_#{type}"
   end
 
@@ -352,10 +318,6 @@ class Form
 
   def valid_start_date_for_form?(start_date)
     start_date >= self.start_date && start_date <= new_logs_end_date
-  end
-
-  def sales_or_start_year_after_2022?(type, start_year)
-    type == "sales" || (start_year && start_year.to_i > 2022)
   end
 
   def start_year_2025_or_later?

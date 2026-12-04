@@ -24,5 +24,5 @@ class Form::Sales::Questions::BuyersOrganisations < ::Form::Question
     }
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 59, 2024 => 61 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 61 }.freeze
 end

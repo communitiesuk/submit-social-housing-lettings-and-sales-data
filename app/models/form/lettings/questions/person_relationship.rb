@@ -20,12 +20,7 @@ class Form::Lettings::Questions::PersonRelationship < ::Form::Question
   end
 
   def question_number
-    base_question_number = case form.start_date.year
-                           when 2023
-                             30
-                           else
-                             29
-                           end
+    base_question_number = 29
 
     base_question_number + (4 * @person_index)
   end

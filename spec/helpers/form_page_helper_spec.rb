@@ -7,11 +7,11 @@ RSpec.describe FormPageHelper do
 
     context "with a lettings log" do
       it "has an update answer link href helper" do
-        expect(action_href(lettings_log, "net_income")).to eq("/lettings-logs/#{lettings_log.id}/net-income?referrer=check_answers")
+        expect(action_href(lettings_log, "income_amount")).to eq("/lettings-logs/#{lettings_log.id}/income-amount?referrer=check_answers")
       end
 
       it "returns a correct referrer in the url" do
-        expect(action_href(lettings_log, "retirement_value_check", "interruption_screen")).to eq("/lettings-logs/#{lettings_log.id}/retirement-value-check?referrer=interruption_screen")
+        expect(action_href(lettings_log, "age_lead_tenant_over_retirement_value_check", "interruption_screen")).to eq("/lettings-logs/#{lettings_log.id}/age-lead-tenant-over-retirement-value-check?referrer=interruption_screen")
       end
     end
 

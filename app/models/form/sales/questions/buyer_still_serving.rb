@@ -32,5 +32,5 @@ class Form::Sales::Questions::BuyerStillServing < ::Form::Question
     answer_options.reject { |key, _v| key == "10" }
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 63, 2024 => 65, 2025 => 62, 2026 => 70 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 65, 2025 => 62, 2026 => 70 }.freeze
 end

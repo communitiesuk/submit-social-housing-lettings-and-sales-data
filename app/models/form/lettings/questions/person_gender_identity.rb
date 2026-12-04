@@ -18,12 +18,7 @@ class Form::Lettings::Questions::PersonGenderIdentity < ::Form::Question
   }.freeze
 
   def question_number
-    base_question_number = case form.start_date.year
-                           when 2023
-                             32
-                           else
-                             31
-                           end
+    base_question_number = 31
 
     base_question_number + (4 * @person_index)
   end

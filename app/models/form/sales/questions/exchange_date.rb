@@ -7,5 +7,5 @@ class Form::Sales::Questions::ExchangeDate < ::Form::Question
     @question_number = get_question_number_from_hash(QUESTION_NUMBER_FROM_YEAR)
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 81, 2024 => 83 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 83 }.freeze
 end

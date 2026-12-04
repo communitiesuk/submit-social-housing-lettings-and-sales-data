@@ -144,7 +144,7 @@ Assumptions made by the format:
 
 ### Page routing
 
-Form navigation works by stepping sequentially through every page defined in the JSON form definition for the given subsection. For every page it checks if it has "depends_on" conditions. If it does, it evaluates them to determine whether that page should be show or not.
+Form navigation works by stepping sequentially through every page defined in the given subsection. For every page it checks if it has "depends_on" conditions. If it does, it evaluates them to determine whether that page should be show or not.
 
 We can also define custom `routed_to?` methods on pages for more complex routing logic.
 

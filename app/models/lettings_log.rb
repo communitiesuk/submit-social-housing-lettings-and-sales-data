@@ -396,13 +396,8 @@ class LettingsLog < Log
   def is_secure_tenancy?
     return unless collection_start_year
 
-    # 1: Secure (including flexible)
-    if collection_start_year < 2022
-      tenancy == 1
-    else
-      # 6: Secure - fixed term, 7: Secure - lifetime
-      [6, 7].include?(tenancy)
-    end
+    # 6: Secure - fixed term, 7: Secure - lifetime
+    [6, 7].include?(tenancy)
   end
 
   def is_assured_shorthold_tenancy?
@@ -893,9 +888,8 @@ private
 
   def tenancylength_optional?
     return false unless collection_start_year
-    return true if collection_start_year < 2022
 
-    collection_start_year >= 2022 && !is_fixed_term_tenancy?
+    !is_fixed_term_tenancy?
   end
 
   def process_previous_postcode_changes!

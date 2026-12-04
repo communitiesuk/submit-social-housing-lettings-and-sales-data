@@ -1062,18 +1062,8 @@ RSpec.describe DuplicateLogsController, type: :request do
     context "when accessed from the duplicate logs banner flow" do
       let(:request) { get "/sales-logs/#{id}/delete-duplicates?original_log_id=#{id}&referrer=duplicate_logs_banner" }
 
-      before do
-        Timecop.freeze(Time.zone.local(2024, 3, 1))
-        Singleton.__init__(FormHandler)
-      end
-
-      after do
-        Timecop.return
-        Singleton.__init__(FormHandler)
-      end
-
       context "when there is 1 duplicate log being deleted" do
-        let!(:duplicate_log) { create(:sales_log, :duplicate, assigned_to: user) }
+        let!(:duplicate_log) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
 
         it "renders page with correct link params" do
           request
@@ -1090,8 +1080,8 @@ RSpec.describe DuplicateLogsController, type: :request do
       end
 
       context "when there are multiple duplicate logs being deleted" do
-        let!(:duplicate_log) { create(:sales_log, :duplicate, assigned_to: user) }
-        let!(:duplicate_log_2) { create(:sales_log, :duplicate, assigned_to: user) }
+        let!(:duplicate_log) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
+        let!(:duplicate_log_2) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
 
         it "renders page with correct link params" do
           request
@@ -1109,18 +1099,8 @@ RSpec.describe DuplicateLogsController, type: :request do
     end
 
     context "when accessed from the single log submission flow" do
-      before do
-        Timecop.freeze(Time.zone.local(2024, 3, 1))
-        Singleton.__init__(FormHandler)
-      end
-
-      after do
-        Timecop.return
-        Singleton.__init__(FormHandler)
-      end
-
       context "when there is 1 duplicate log being deleted" do
-        let!(:duplicate_log) { create(:sales_log, :duplicate, assigned_to: user) }
+        let!(:duplicate_log) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
 
         it "renders page" do
           request
@@ -1137,8 +1117,8 @@ RSpec.describe DuplicateLogsController, type: :request do
       end
 
       context "when there are multiple duplicate logs being deleted" do
-        let!(:duplicate_log) { create(:sales_log, :duplicate, assigned_to: user) }
-        let!(:duplicate_log_2) { create(:sales_log, :duplicate, assigned_to: user) }
+        let!(:duplicate_log) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
+        let!(:duplicate_log_2) { create(:sales_log, :duplicate, staircase: 2, assigned_to: user) }
 
         it "renders page" do
           request

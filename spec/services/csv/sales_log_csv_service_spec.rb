@@ -120,14 +120,12 @@ RSpec.describe Csv::SalesLogCsvService do
       let(:question_ids) { %w[type age1 buy1livein exdate] }
 
       it "includes log attributes related to questions to the headers" do
-        attribute_line_before_2023 = csv.first
-        expect(attribute_line_before_2023).to include(*%w[TYPE AGE1 LIVEINBUYER1])
+        expect(attribute_line).to include(*%w[TYPE AGE1 LIVEINBUYER1])
       end
 
       it "removes some log attributes related to questions from the headers and replaces them with their derived values in the correct order" do
-        attribute_line_before_2023 = csv.first
-        expect(attribute_line_before_2023).not_to include "EXDATE"
-        expect(attribute_line_before_2023.last(4)).to eq %w[LIVEINBUYER1 EXDAY EXMONTH EXYEAR]
+        expect(attribute_line).not_to include "EXDATE"
+        expect(attribute_line.last(4)).to eq %w[LIVEINBUYER1 EXDAY EXMONTH EXYEAR]
       end
     end
 
@@ -144,15 +142,13 @@ RSpec.describe Csv::SalesLogCsvService do
       end
 
       it "does not add questions for checks, whether some other attribute is known or whether something else was asked" do
-        attribute_line_before_2023 = csv.first
-        expect(attribute_line_before_2023).not_to include "attribute_value_check"
-        expect(attribute_line_before_2023).not_to include "something_or_other_known"
-        expect(attribute_line_before_2023).not_to include "whatchamacallit_asked"
+        expect(attribute_line).not_to include "attribute_value_check"
+        expect(attribute_line).not_to include "something_or_other_known"
+        expect(attribute_line).not_to include "whatchamacallit_asked"
       end
 
       it "does not add the id of checkbox questions, but adds the related attributes of the log in the correct order" do
-        attribute_line_before_2023 = csv.first
-        expect(attribute_line_before_2023.last(4)).to eq %w[OWNERSHIP PREGYRHA PREGOTHER TYPE]
+        expect(attribute_line.last(4)).to eq %w[OWNERSHIP PREGYRHA PREGOTHER TYPE]
       end
     end
   end

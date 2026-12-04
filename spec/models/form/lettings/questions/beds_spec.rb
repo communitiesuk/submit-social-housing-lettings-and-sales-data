@@ -5,7 +5,7 @@ RSpec.describe Form::Lettings::Questions::Beds, type: :model do
 
   let(:page) { instance_double(Form::Page, subsection:) }
   let(:subsection) { instance_double(Form::Subsection, form:) }
-  let(:form) { instance_double(Form, start_date: Time.zone.local(2023, 4, 1)) }
+  let(:form) { instance_double(Form, start_date: Time.zone.local(2024, 4, 1)) }
 
   describe "whether the field is derived" do
     context "when the log is a bedsit" do

@@ -18,8 +18,8 @@ class Form::Sales::Questions::OutrightOwnershipType < ::Form::Question
   }.freeze
 
   def guidance_partial
-    "outright_sale_type_definitions" if form.start_date.year >= 2023
+    "outright_sale_type_definitions"
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 6, 2024 => 8 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 8 }.freeze
 end

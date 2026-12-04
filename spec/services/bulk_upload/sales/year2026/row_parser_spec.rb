@@ -779,15 +779,9 @@ RSpec.describe BulkUpload::Sales::Year2026::RowParser do
       end
 
       context "when outside of collection year" do
-        around do |example|
-          Timecop.freeze(Date.new(2023, 4, 2)) do
-            example.run
-          end
-        end
-
         let(:attributes) { setup_section_params.merge({ field_1: "1", field_2: "1", field_3: "22" }) }
 
-        let(:bulk_upload) { create(:bulk_upload, :sales, user:, year: 2023) }
+        let(:bulk_upload) { create(:bulk_upload, :sales, user:, year: 2026) }
 
         it "returns setup errors" do
           parser.valid?

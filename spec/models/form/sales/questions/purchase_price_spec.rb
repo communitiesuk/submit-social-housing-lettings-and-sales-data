@@ -34,20 +34,20 @@ RSpec.describe Form::Sales::Questions::PurchasePrice, type: :model do
   context "when discounted ownership scheme" do
     subject(:question) { described_class.new(question_id, question_definition, page, ownershipsch: 2) }
 
-    let(:start_year) { 2023 }
+    let(:start_year) { 2024 }
 
     it "has the correct question_number" do
-      expect(question.question_number).to eq(100)
+      expect(question.question_number).to eq(101)
     end
   end
 
   context "when outright sale" do
     subject(:question) { described_class.new(question_id, question_definition, page, ownershipsch: 3) }
 
-    let(:start_year) { 2023 }
+    let(:start_year) { 2024 }
 
     it "has the correct question_number" do
-      expect(question.question_number).to eq(110)
+      expect(question.question_number).to eq(111)
     end
   end
 

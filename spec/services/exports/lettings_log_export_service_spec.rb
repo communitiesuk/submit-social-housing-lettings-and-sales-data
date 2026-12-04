@@ -7,16 +7,16 @@ RSpec.describe Exports::LettingsLogExportService do
 
   let(:storage_service) { instance_double(Storage::S3Service) }
 
-  let(:xml_export_file) { File.open("spec/fixtures/exports/general_needs_log.xml", "r:UTF-8") }
+  let(:xml_export_file) { File.open("spec/fixtures/exports/general_needs_log_26_27.xml", "r:UTF-8") }
   let(:local_manifest_file) { File.open("spec/fixtures/exports/manifest.xml", "r:UTF-8") }
 
-  let(:real_2021_2022_form) { Form.new("config/forms/2021_2022.json") }
-  let(:real_2022_2023_form) { Form.new("config/forms/2022_2023.json") }
-
-  let(:expected_zip_filename) { "core_2021_2022_apr_mar_f0001_inc0001.zip" }
-  let(:expected_data_filename) { "core_2021_2022_apr_mar_f0001_inc0001_pt001.xml" }
+  let(:collection_year) { current_collection_start_year }
+  let(:expected_zip_filename) { "core_#{collection_year}_#{collection_year + 1}_apr_mar_f0001_inc0001.zip" }
+  let(:expected_data_filename) { "core_#{collection_year}_#{collection_year + 1}_apr_mar_f0001_inc0001_pt001.xml" }
   let(:expected_manifest_filename) { "manifest.xml" }
-  let(:start_time) { Time.zone.local(2022, 5, 1) }
+  let(:start_time) { Time.zone.local(current_collection_start_year, 5, 1) }
+  let(:current_year_startdate) { Time.zone.local(current_collection_start_year, 4, 2, 10, 36, 49) }
+  let(:previous_year_startdate) { Time.zone.local(previous_collection_start_year + 1, 2, 1) }
   let(:organisation) { create(:organisation, name: "MHCLG", housing_registration_no: 1234) }
   let(:user) { create(:user, email: "test1@example.com", organisation:) }
 
@@ -35,19 +35,38 @@ RSpec.describe Exports::LettingsLogExportService do
     export_template.sub!(/\{recno\}/, record_number.to_s)
   end
 
+  # The years exported by default are the years of all the lettings forms that are available
+  def exported_years
+    FormHandler.instance.lettings_forms.values.map { |form| form.start_date.year }
+  end
+
+  def archive_name(year, base_number: 1, increment: 1)
+    "core_#{year}_#{year + 1}_apr_mar_f#{base_number.to_s.rjust(4, '0')}_inc#{increment.to_s.rjust(4, '0')}"
+  end
+
+  def expect_export_runs_logged(archive_names_by_year)
+    exported_years.each do |year|
+      name = archive_names_by_year[year]
+      expect(Rails.logger).to receive(:info).with("Building export run for lettings #{year}")
+      if name
+        expect(Rails.logger).to receive(:info).with("Creating #{name} - 1 resources")
+        expect(Rails.logger).to receive(:info).with("Added #{name}_pt001.xml")
+        expect(Rails.logger).to receive(:info).with("Writing #{name}.zip")
+      else
+        expect(Rails.logger).to receive(:info).with("Creating #{archive_name(year)} - 0 resources")
+      end
+    end
+  end
+
   before do
     Timecop.freeze(start_time)
     Singleton.__init__(FormHandler)
     allow(storage_service).to receive(:write_file)
-
-    # Stub the form handler to use the real form
-    allow(FormHandler.instance).to receive(:get_form).with("previous_lettings").and_return(real_2021_2022_form)
-    allow(FormHandler.instance).to receive(:get_form).with("current_lettings").and_return(real_2022_2023_form)
-    allow(FormHandler.instance).to receive(:get_form).with("next_lettings").and_return(real_2022_2023_form)
   end
 
   after do
     Timecop.return
+    Singleton.__init__(FormHandler)
   end
 
   context "when exporting daily lettings logs in XML" do
@@ -64,15 +83,7 @@ RSpec.describe Exports::LettingsLogExportService do
           :lettings_log,
           :completed,
           status: "pending",
-          propcode: "123",
-          ppostcode_full: "SE2 6RT",
-          postcode_full: "NW1 5TY",
-          tenancycode: "BZ737",
-          startdate: Time.zone.local(2022, 2, 2, 10, 36, 49),
-          voiddate: Time.zone.local(2019, 11, 3),
-          mrcdate: Time.zone.local(2020, 5, 5, 10, 36, 49),
-          tenancylength: 5,
-          underoccupation_benefitcap: 4,
+          startdate: current_year_startdate,
         )
       end
 
@@ -83,7 +94,9 @@ RSpec.describe Exports::LettingsLogExportService do
     end
 
     context "and one lettings log is available for export" do
-      let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, assigned_to: user, age1: 35, sex1: "F", sexrab1: nil, age2: 32, sex2: "M", sexrab2: nil, propcode: "123", ppostcode_full: "SE2 6RT", postcode_full: "NW1 5TY", town_or_city: "London", tenancycode: "BZ737", startdate: Time.zone.local(2022, 2, 2, 10, 36, 49), voiddate: Time.zone.local(2019, 11, 3), mrcdate: Time.zone.local(2020, 5, 5, 10, 36, 49), tenancylength: 5, underoccupation_benefitcap: 4) }
+      before do
+        FactoryBot.create(:lettings_log, :completed, assigned_to: user, startdate: current_year_startdate)
+      end
 
       it "generates a ZIP export file with the expected filename" do
         expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args)
@@ -110,105 +123,49 @@ RSpec.describe Exports::LettingsLogExportService do
         export_service.export_xml_lettings_logs
       end
 
-      it "generates an XML export file with the expected content within the ZIP file" do
-        expected_content = replace_entity_ids(lettings_log, xml_export_file.read)
-        expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args) do |_, content|
-          entry = Zip::File.open_buffer(content).find_entry(expected_data_filename)
-          expect(entry).not_to be_nil
-          expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
-        end
-
-        export_service.export_xml_lettings_logs
-      end
-
       it "returns the list with correct archive" do
         expect(export_service.export_xml_lettings_logs).to eq({ expected_zip_filename.gsub(".zip", "") => start_time })
       end
     end
 
-    context "and one lettings log with unknown user details is available for export" do
-      let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, details_known_2: 1, assigned_to: user, age1: 35, sex1: "F", sexrab1: nil, propcode: "123", ppostcode_full: "SE2 6RT", postcode_full: "NW1 5TY", town_or_city: "London", tenancycode: "BZ737", startdate: Time.zone.local(2022, 2, 2, 10, 36, 49), voiddate: Time.zone.local(2019, 11, 3), mrcdate: Time.zone.local(2020, 5, 5, 10, 36, 49), tenancylength: 5, underoccupation_benefitcap: 4) }
-
-      def replace_person_details(export_file)
-        export_file.sub!("<age2>32</age2>", "<age2>-9</age2>")
-        export_file.sub!("<ecstat2>6</ecstat2>", "<ecstat2>10</ecstat2>")
-        export_file.sub!("<sex2>M</sex2>", "<sex2>R</sex2>")
-        export_file.sub!("<relat2>P</relat2>", "<relat2>R</relat2>")
-        export_file.sub!("<refused>0</refused>", "<refused>1</refused>")
-        export_file.sub!("<hhtype>4</hhtype>", "<hhtype>3</hhtype>")
-        export_file.sub!("<totadult>2</totadult>", "<totadult>1</totadult>")
-      end
-
-      it "generates an XML export file with the expected content within the ZIP file" do
-        expected_content = replace_entity_ids(lettings_log, xml_export_file.read)
-        expected_content = replace_person_details(expected_content)
-        expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args) do |_, content|
-          entry = Zip::File.open_buffer(content).find_entry(expected_data_filename)
-          expect(entry).not_to be_nil
-          expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
-        end
-
-        export_service.export_xml_lettings_logs
-      end
-    end
-
     context "and multiple lettings logs are available for export on different periods" do
-      let(:expected_zip_filename2) { "core_2022_2023_apr_mar_f0001_inc0001.zip" }
+      let(:previous_year) { previous_collection_start_year }
+      let(:current_year) { current_collection_start_year }
 
       before do
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1))
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 4, 1))
+        FactoryBot.create(:lettings_log, startdate: previous_year_startdate)
+        FactoryBot.create(:lettings_log, startdate: Time.zone.local(current_year, 4, 1))
       end
 
       context "when lettings logs are across multiple quarters" do
         it "generates multiple ZIP export files with the expected filenames" do
-          expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args)
-          expect(storage_service).to receive(:write_file).with(expected_zip_filename2, any_args)
-          expect(Rails.logger).to receive(:info).with("Building export run for lettings 2021")
-          expect(Rails.logger).to receive(:info).with("Creating core_2021_2022_apr_mar_f0001_inc0001 - 1 resources")
-          expect(Rails.logger).to receive(:info).with("Added core_2021_2022_apr_mar_f0001_inc0001_pt001.xml")
-          expect(Rails.logger).to receive(:info).with("Writing core_2021_2022_apr_mar_f0001_inc0001.zip")
-          expect(Rails.logger).to receive(:info).with("Building export run for lettings 2022")
-          expect(Rails.logger).to receive(:info).with("Creating core_2022_2023_apr_mar_f0001_inc0001 - 1 resources")
-          expect(Rails.logger).to receive(:info).with("Added core_2022_2023_apr_mar_f0001_inc0001_pt001.xml")
-          expect(Rails.logger).to receive(:info).with("Writing core_2022_2023_apr_mar_f0001_inc0001.zip")
-          expect(Rails.logger).to receive(:info).with("Building export run for lettings 2023")
-          expect(Rails.logger).to receive(:info).with("Creating core_2023_2024_apr_mar_f0001_inc0001 - 0 resources")
+          expect(storage_service).to receive(:write_file).with("#{archive_name(previous_year)}.zip", any_args)
+          expect(storage_service).to receive(:write_file).with("#{archive_name(current_year)}.zip", any_args)
+          expect_export_runs_logged({ previous_year => archive_name(previous_year), current_year => archive_name(current_year) })
 
           export_service.export_xml_lettings_logs
         end
 
         it "generates zip export files only for specified year" do
-          expect(storage_service).to receive(:write_file).with(expected_zip_filename2, any_args)
-          expect(Rails.logger).to receive(:info).with("Building export run for lettings 2022")
-          expect(Rails.logger).to receive(:info).with("Creating core_2022_2023_apr_mar_f0001_inc0001 - 1 resources")
-          expect(Rails.logger).to receive(:info).with("Added core_2022_2023_apr_mar_f0001_inc0001_pt001.xml")
-          expect(Rails.logger).to receive(:info).with("Writing core_2022_2023_apr_mar_f0001_inc0001.zip")
+          expect(storage_service).to receive(:write_file).with("#{archive_name(current_year)}.zip", any_args)
+          expect(Rails.logger).to receive(:info).with("Building export run for lettings #{current_year}")
+          expect(Rails.logger).to receive(:info).with("Creating #{archive_name(current_year)} - 1 resources")
+          expect(Rails.logger).to receive(:info).with("Added #{archive_name(current_year)}_pt001.xml")
+          expect(Rails.logger).to receive(:info).with("Writing #{archive_name(current_year)}.zip")
 
-          export_service.export_xml_lettings_logs(collection_year: 2022)
+          export_service.export_xml_lettings_logs(collection_year: current_year)
         end
 
         context "and previous full exports are different for previous years" do
-          let(:expected_zip_filename) { "core_2021_2022_apr_mar_f0007_inc0004.zip" }
-          let(:expected_zip_filename2) { "core_2022_2023_apr_mar_f0001_inc0001.zip" }
-
           before do
-            Export.new(started_at: Time.zone.yesterday, base_number: 7, increment_number: 3, collection: "lettings", year: 2021).save!
+            Export.new(started_at: Time.zone.yesterday, base_number: 7, increment_number: 3, collection: "lettings", year: previous_year).save!
           end
 
           it "generates multiple ZIP export files with different base numbers in the filenames" do
-            expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args)
-            expect(storage_service).to receive(:write_file).with(expected_zip_filename2, any_args)
-            expect(Rails.logger).to receive(:info).with("Building export run for lettings 2021")
-            expect(Rails.logger).to receive(:info).with("Creating core_2021_2022_apr_mar_f0007_inc0004 - 1 resources")
-            expect(Rails.logger).to receive(:info).with("Added core_2021_2022_apr_mar_f0007_inc0004_pt001.xml")
-            expect(Rails.logger).to receive(:info).with("Writing core_2021_2022_apr_mar_f0007_inc0004.zip")
-            expect(Rails.logger).to receive(:info).with("Building export run for lettings 2022")
-            expect(Rails.logger).to receive(:info).with("Creating core_2022_2023_apr_mar_f0001_inc0001 - 1 resources")
-            expect(Rails.logger).to receive(:info).with("Added core_2022_2023_apr_mar_f0001_inc0001_pt001.xml")
-            expect(Rails.logger).to receive(:info).with("Writing core_2022_2023_apr_mar_f0001_inc0001.zip")
-            expect(Rails.logger).to receive(:info).with("Building export run for lettings 2023")
-            expect(Rails.logger).to receive(:info).with("Creating core_2023_2024_apr_mar_f0001_inc0001 - 0 resources")
+            previous_year_archive = archive_name(previous_year, base_number: 7, increment: 4)
+            expect(storage_service).to receive(:write_file).with("#{previous_year_archive}.zip", any_args)
+            expect(storage_service).to receive(:write_file).with("#{archive_name(current_year)}.zip", any_args)
+            expect_export_runs_logged({ previous_year => previous_year_archive, current_year => archive_name(current_year) })
 
             export_service.export_xml_lettings_logs
           end
@@ -218,9 +175,11 @@ RSpec.describe Exports::LettingsLogExportService do
 
     context "and multiple lettings logs are available for export on same quarter" do
       before do
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1), needstype: 2)
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 3, 20), owning_organisation: nil)
+        FactoryBot.create(:lettings_log, startdate: previous_year_startdate, needstype: 2)
+        FactoryBot.create(:lettings_log, startdate: Time.zone.local(previous_collection_start_year + 1, 3, 20), owning_organisation: nil)
       end
+
+      let(:collection_year) { previous_collection_start_year }
 
       it "generates an XML manifest file with the expected content within the ZIP file" do
         expected_content = replace_record_number(local_manifest_file.read, 2)
@@ -235,7 +194,7 @@ RSpec.describe Exports::LettingsLogExportService do
 
       it "creates a logs export record in a database with correct time" do
         expect { export_service.export_xml_lettings_logs }
-          .to change(Export, :count).by(3)
+          .to change(Export, :count).by(exported_years.count)
         expect(Export.last.started_at).to be_within(2.seconds).of(start_time)
       end
 
@@ -247,8 +206,8 @@ RSpec.describe Exports::LettingsLogExportService do
 
       context "and underlying data changes between getting the logs and writting the manifest" do
         before do
-          FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1))
-          FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 4, 1))
+          FactoryBot.create(:lettings_log, startdate: previous_year_startdate)
+          FactoryBot.create(:lettings_log, startdate: Time.zone.local(current_collection_start_year, 4, 1))
         end
 
         def remove_logs(logs)
@@ -285,8 +244,7 @@ RSpec.describe Exports::LettingsLogExportService do
 
       context "when this is a second export (partial)" do
         before do
-          start_time = Time.zone.local(2022, 6, 1)
-          Export.new(started_at: start_time, collection: "lettings", year: 2021).save!
+          Export.new(started_at: start_time + 1.month, collection: "lettings", year: previous_collection_start_year).save!
         end
 
         it "does not add any entry for the master manifest (no lettings logs)" do
@@ -297,8 +255,10 @@ RSpec.describe Exports::LettingsLogExportService do
     end
 
     context "and a previous export has run the same day having lettings logs" do
+      let(:collection_year) { previous_collection_start_year }
+
       before do
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1))
+        FactoryBot.create(:lettings_log, startdate: previous_year_startdate)
         export_service.export_xml_lettings_logs
       end
 
@@ -314,11 +274,11 @@ RSpec.describe Exports::LettingsLogExportService do
         end
 
         it "returns a correct archives list for manifest file" do
-          expect(export_service.export_xml_lettings_logs(full_update: true)).to eq({ "core_2021_2022_apr_mar_f0002_inc0001" => start_time })
+          expect(export_service.export_xml_lettings_logs(full_update: true)).to eq({ archive_name(previous_collection_start_year, base_number: 2) => start_time })
         end
 
         it "generates a ZIP export file with the expected filename" do
-          expect(storage_service).to receive(:write_file).with("core_2021_2022_apr_mar_f0002_inc0001.zip", any_args)
+          expect(storage_service).to receive(:write_file).with("#{archive_name(previous_collection_start_year, base_number: 2)}.zip", any_args)
           export_service.export_xml_lettings_logs(full_update: true)
         end
       end
@@ -335,10 +295,12 @@ RSpec.describe Exports::LettingsLogExportService do
     end
 
     context "and a log has been migrated since the previous partial export" do
+      let(:collection_year) { previous_collection_start_year }
+
       before do
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1), updated_at: Time.zone.local(2022, 4, 27), values_updated_at: Time.zone.local(2022, 4, 29))
-        FactoryBot.create(:lettings_log, startdate: Time.zone.local(2022, 2, 1), updated_at: Time.zone.local(2022, 4, 27), values_updated_at: Time.zone.local(2022, 4, 29))
-        Export.create!(started_at: Time.zone.local(2022, 4, 28), base_number: 1, increment_number: 1)
+        FactoryBot.create(:lettings_log, startdate: previous_year_startdate, updated_at: start_time - 4.days, values_updated_at: start_time - 2.days)
+        FactoryBot.create(:lettings_log, startdate: previous_year_startdate, updated_at: start_time - 4.days, values_updated_at: start_time - 2.days)
+        Export.create!(started_at: start_time - 3.days, base_number: 1, increment_number: 1)
       end
 
       it "generates an XML manifest file with the expected content within the ZIP file" do
@@ -350,26 +312,6 @@ RSpec.describe Exports::LettingsLogExportService do
         end
 
         expect(export_service.export_xml_lettings_logs).to eq({ expected_zip_filename.gsub(".zip", "") => start_time })
-      end
-    end
-
-    context "and one lettings log with duplicate reference is available for export" do
-      let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, assigned_to: user, age1: 35, sex1: "F", sexrab1: nil, age2: 32, sex2: "M", sexrab2: nil, propcode: "123", ppostcode_full: "SE2 6RT", postcode_full: "NW1 5TY", town_or_city: "London", tenancycode: "BZ737", startdate: Time.zone.local(2022, 2, 2, 10, 36, 49), voiddate: Time.zone.local(2019, 11, 3), mrcdate: Time.zone.local(2020, 5, 5, 10, 36, 49), tenancylength: 5, underoccupation_benefitcap: 4, duplicate_set_id: 123) }
-
-      def replace_duplicate_set_id(export_file)
-        export_file.sub!("<duplicate_set_id/>", "<duplicate_set_id>123</duplicate_set_id>")
-      end
-
-      it "generates an XML export file with the expected content within the ZIP file" do
-        expected_content = replace_entity_ids(lettings_log, xml_export_file.read)
-        expected_content = replace_duplicate_set_id(expected_content)
-        expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args) do |_, content|
-          entry = Zip::File.open_buffer(content).find_entry(expected_data_filename)
-          expect(entry).not_to be_nil
-          expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
-        end
-
-        export_service.export_xml_lettings_logs
       end
     end
 
@@ -451,10 +393,8 @@ RSpec.describe Exports::LettingsLogExportService do
       end
 
       context "and one lettings log is available for export" do
-        let!(:lettings_log) do
-          FactoryBot.create(
-            :lettings_log,
-            :completed,
+        let(:log_attributes) do
+          {
             startdate: Time.zone.local(2026, 4, 3),
             assigned_to: user,
             age1: 35,
@@ -484,8 +424,9 @@ RSpec.describe Exports::LettingsLogExportService do
             uprn: "1",
             uprn_known: 1,
             gender_description2: "Non-binary",
-          )
+          }
         end
+        let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, **log_attributes) }
         let(:expected_zip_filename) { "core_2026_2027_apr_mar_f0001_inc0001.zip" }
         let(:expected_data_filename) { "core_2026_2027_apr_mar_f0001_inc0001_pt001.xml" }
         let(:xml_export_file) { File.open("spec/fixtures/exports/general_needs_log_26_27.xml", "r:UTF-8") }
@@ -499,6 +440,53 @@ RSpec.describe Exports::LettingsLogExportService do
           end
 
           export_service.export_xml_lettings_logs(collection_year: 2026)
+        end
+
+        context "and the log has unknown details for another household member" do
+          let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, **log_attributes, details_known_2: 1) }
+
+          def replace_person_details(export_file)
+            export_file.sub!("<age2>32</age2>", "<age2>-9</age2>")
+            export_file.sub!("<ecstat2>6</ecstat2>", "<ecstat2>10</ecstat2>")
+            export_file.sub!("<sexrab2>M</sexrab2>", "<sexrab2>R</sexrab2>")
+            export_file.sub!("<gender_same_as_sex2>2</gender_same_as_sex2>", "<gender_same_as_sex2/>")
+            export_file.sub!("<relat2>P</relat2>", "<relat2>R</relat2>")
+            export_file.sub!("<refused>0</refused>", "<refused>1</refused>")
+            export_file.sub!("<hhtype>4</hhtype>", "<hhtype>3</hhtype>")
+            export_file.sub!("<totadult>2</totadult>", "<totadult>1</totadult>")
+          end
+
+          it "generates an XML export file with the expected content within the ZIP file" do
+            expected_content = replace_entity_ids(lettings_log, xml_export_file.read)
+            expected_content = replace_person_details(expected_content)
+            expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args) do |_, content|
+              entry = Zip::File.open_buffer(content).find_entry(expected_data_filename)
+              expect(entry).not_to be_nil
+              expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
+            end
+
+            export_service.export_xml_lettings_logs(collection_year: 2026)
+          end
+        end
+
+        context "and the log has a duplicate reference" do
+          let!(:lettings_log) { FactoryBot.create(:lettings_log, :completed, **log_attributes, duplicate_set_id: 123) }
+
+          def replace_duplicate_set_id(export_file)
+            export_file.sub!("<duplicate_set_id/>", "<duplicate_set_id>123</duplicate_set_id>")
+          end
+
+          it "generates an XML export file with the expected content within the ZIP file" do
+            expected_content = replace_entity_ids(lettings_log, xml_export_file.read)
+            expected_content = replace_duplicate_set_id(expected_content)
+            expect(storage_service).to receive(:write_file).with(expected_zip_filename, any_args) do |_, content|
+              entry = Zip::File.open_buffer(content).find_entry(expected_data_filename)
+              expect(entry).not_to be_nil
+              expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
+            end
+
+            export_service.export_xml_lettings_logs(collection_year: 2026)
+          end
         end
       end
     end
@@ -589,15 +577,18 @@ RSpec.describe Exports::LettingsLogExportService do
     end
   end
 
-  context "when exporting a supported housing lettings logs in XML" do
-    let(:export_file) { File.open("spec/fixtures/exports/supported_housing_logs.xml", "r:UTF-8") }
+  context "when exporting a supported housing lettings logs in XML with 26/27 collection period", metadata: { year: 26 } do
+    let(:start_time) { Time.zone.local(2026, 4, 3) }
+    let(:expected_zip_filename) { "core_2026_2027_apr_mar_f0001_inc0001.zip" }
+    let(:expected_data_filename) { "core_2026_2027_apr_mar_f0001_inc0001_pt001.xml" }
+    let(:export_file) { File.open("spec/fixtures/exports/supported_housing_logs_26_27.xml", "r:UTF-8") }
     let(:organisation) { FactoryBot.create(:organisation, name: "MHCLG", provider_type: "LA", housing_registration_no: 1234) }
     let(:user) { FactoryBot.create(:user, organisation:, email: "fake@email.com") }
     let(:other_user) { FactoryBot.create(:user, organisation:, email: "other@email.com") }
     let(:scheme) { FactoryBot.create(:scheme, :export, owning_organisation: organisation) }
     let(:location) { FactoryBot.create(:location, :export, scheme:, startdate: Time.zone.local(2021, 4, 1), old_id: "1a") }
 
-    let(:lettings_log) { FactoryBot.create(:lettings_log, :completed, :export, :sh, scheme:, location:, assigned_to: user, updated_by: other_user, owning_organisation: organisation, age1: 35, sex1: "F", sexrab1: nil, age2: 32, sex2: "M", sexrab2: nil, startdate: Time.zone.local(2022, 2, 2, 10, 36, 49), voiddate: Time.zone.local(2019, 11, 3), mrcdate: Time.zone.local(2020, 5, 5, 10, 36, 49), underoccupation_benefitcap: 4, sheltered: 1) }
+    let(:lettings_log) { FactoryBot.create(:lettings_log, :completed, :export, :sh, scheme:, location:, assigned_to: user, updated_by: other_user, owning_organisation: organisation, age1: 35, sexrab1: "F", sex1: nil, age2: 32, sexrab2: "M", sex2: nil, gender_description2: "Non-binary", startdate: Time.zone.local(2026, 4, 3), voiddate: Time.zone.local(2025, 5, 5), mrcdate: Time.zone.local(2025, 11, 3, 10, 36, 49), underoccupation_benefitcap: 4, sheltered: 2) }
 
     before do
       lettings_log.postcode_full = nil
@@ -613,7 +604,7 @@ RSpec.describe Exports::LettingsLogExportService do
         expect(entry).not_to be_nil
         expect(entry.get_input_stream.read).to have_same_xml_contents_as(expected_content)
       end
-      export_service.export_xml_lettings_logs(full_update: true)
+      export_service.export_xml_lettings_logs(full_update: true, collection_year: 2026)
     end
   end
 end

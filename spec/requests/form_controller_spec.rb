@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe FormController, type: :request do
+  include CollectionTimeHelper
+
   let(:page) { Capybara::Node::Simple.new(response.body) }
   let(:user) { create(:user) }
   let(:organisation) { user.organisation }
@@ -28,12 +30,6 @@ RSpec.describe FormController, type: :request do
     )
   end
   let(:headers) { { "Accept" => "text/html" } }
-  let(:fake_2021_2022_form) { Form.new("spec/fixtures/forms/2021_2022.json") }
-
-  before do
-    allow(fake_2021_2022_form).to receive_messages(new_logs_end_date: Time.zone.today + 1.day, edit_end_date: Time.zone.today + 2.months)
-    allow(FormHandler.instance).to receive_messages(current_lettings_form: fake_2021_2022_form, lettings_in_crossover_period?: true)
-  end
 
   context "when a user is not signed in" do
     let!(:lettings_log) do
@@ -45,7 +41,7 @@ RSpec.describe FormController, type: :request do
 
     describe "GET" do
       it "does not let you get lettings logs pages you don't have access to" do
-        get "/lettings-logs/#{lettings_log.id}/person-1-age", headers: headers, params: {}
+        get "/lettings-logs/#{lettings_log.id}/lead-tenant-age", headers: headers, params: {}
         expect(response).to redirect_to("/account/sign-in")
       end
 
@@ -57,7 +53,7 @@ RSpec.describe FormController, type: :request do
 
     describe "POST" do
       it "does not let you post form answers to lettings logs you don't have access to" do
-        post "/lettings-logs/#{lettings_log.id}/net-income", params: {}
+        post "/lettings-logs/#{lettings_log.id}/tenant-code", params: {}
         expect(response).to redirect_to("/account/sign-in")
       end
     end
@@ -102,7 +98,7 @@ RSpec.describe FormController, type: :request do
       end
 
       it "resets assigned to and renders the next page" do
-        post "/lettings-logs/#{lettings_log.id}/net-income", params: params
+        post "/lettings-logs/#{lettings_log.id}/managing-organisation", params: params
         expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/assigned-to")
         follow_redirect!
         lettings_log.reload
@@ -127,7 +123,7 @@ RSpec.describe FormController, type: :request do
       end
 
       it "does not reset assigned to" do
-        post "/lettings-logs/#{lettings_log.id}/net-income", params: params
+        post "/lettings-logs/#{lettings_log.id}/managing-organisation", params: params
         expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/assigned-to")
         follow_redirect!
         lettings_log.reload
@@ -319,32 +315,6 @@ RSpec.describe FormController, type: :request do
         expect(lettings_log.assigned_to).to eq(user)
       end
     end
-
-    context "when the sale date changes from 2024 to 2023" do
-      let(:sales_log) { create(:sales_log, owning_organisation: organisation, managing_organisation:, assigned_to: user) }
-      let(:params) do
-        {
-          id: sales_log.id,
-          sales_log: {
-            page: "completion_date",
-            "saledate" => "30/6/2023",
-          },
-        }
-      end
-
-      before do
-        sales_log.saledate = Time.zone.local(2024, 12, 1)
-        sales_log.save!(validate: false)
-        sales_log.reload
-      end
-
-      it "does not set managing organisation to assigned to organisation" do
-        post "/sales-logs/#{sales_log.id}/completion-date", params: params
-        sales_log.reload
-        expect(sales_log.owning_organisation).to eq(organisation)
-        expect(sales_log.managing_organisation).to eq(managing_organisation)
-      end
-    end
   end
 
   context "when a user is signed in" do
@@ -367,29 +337,20 @@ RSpec.describe FormController, type: :request do
     end
 
     describe "GET" do
-      around do |example|
-        Timecop.freeze(Time.zone.local(2022, 5, 1)) do
-          Singleton.__init__(FormHandler)
-          example.run
-        end
-        Timecop.return
-        Singleton.__init__(FormHandler)
-      end
-
       context "with form pages" do
         context "when forms exist" do
-          let(:lettings_log) { create(:lettings_log, :setup_completed, startdate: Time.zone.local(2022, 5, 1), owning_organisation: organisation, assigned_to: user) }
+          let(:lettings_log) { create(:lettings_log, :setup_completed, owning_organisation: organisation, assigned_to: user) }
 
           it "displays the question details" do
-            get "/lettings-logs/#{lettings_log.id}/tenant-code-test", headers: headers, params: {}
+            get "/lettings-logs/#{lettings_log.id}/tenant-code", headers: headers, params: {}
 
             expect(response).to be_ok
-            expect(response.body).to match("Different question header text for this year - 2023")
+            expect(response.body).to match(I18n.t("forms.#{lettings_log.form.start_date.year}.lettings.setup.tenancycode.question_text"))
           end
         end
 
         context "when question not routed to" do
-          let(:lettings_log) { create(:lettings_log, :setup_completed, startdate: Time.zone.local(2022, 5, 1), owning_organisation: organisation, assigned_to: user) }
+          let(:lettings_log) { create(:lettings_log, :setup_completed, owning_organisation: organisation, assigned_to: user) }
 
           it "redirects to log" do
             get "/lettings-logs/#{lettings_log.id}/scheme", headers: headers, params: {}
@@ -400,15 +361,17 @@ RSpec.describe FormController, type: :request do
 
         context "when lettings logs are not owned or managed by your organisation" do
           it "does not show form pages for lettings logs you don't have access to" do
-            get "/lettings-logs/#{unauthorized_lettings_log.id}/person-1-age", headers: headers, params: {}
+            get "/lettings-logs/#{unauthorized_lettings_log.id}/lead-tenant-age", headers: headers, params: {}
             expect(response).to have_http_status(:not_found)
           end
         end
 
         context "with a form page that has custom guidance" do
+          let(:lettings_log) { create(:lettings_log, :setup_completed, net_income_known: 0, owning_organisation: organisation, assigned_to: user) }
+
           it "displays the correct partial" do
-            get "/lettings-logs/#{lettings_log.id}/net-income", headers: headers, params: {}
-            expect(response.body).to match(I18n.t("forms.2021.lettings.guidance.what_counts_as_income.title"))
+            get "/lettings-logs/#{lettings_log.id}/income-amount", headers: headers, params: {}
+            expect(response.body).to match(I18n.t("forms.#{lettings_log.form.start_date.year}.lettings.guidance.what_counts_as_income.title"))
           end
         end
 
@@ -450,22 +413,16 @@ RSpec.describe FormController, type: :request do
         end
 
         context "when no other sections are enabled" do
-          let(:lettings_log_2022) do
+          let(:new_lettings_log) do
             create(
               :lettings_log,
-              startdate: Time.zone.local(2022, 12, 1),
               assigned_to: user,
             )
           end
           let(:headers) { { "Accept" => "text/html" } }
 
           before do
-            Timecop.freeze(Time.zone.local(2022, 12, 1))
-            get "/lettings-logs/#{lettings_log_2022.id}/setup/check-answers", headers:, params: {}
-          end
-
-          after do
-            Timecop.unfreeze
+            get "/lettings-logs/#{new_lettings_log.id}/setup/check-answers", headers:, params: {}
           end
 
           it "does not show Save and go to next incomplete section button" do
@@ -476,15 +433,15 @@ RSpec.describe FormController, type: :request do
 
       context "with a question in a section that isn't enabled yet" do
         it "routes back to the tasklist page" do
-          get "/lettings-logs/#{lettings_log.id}/declaration", headers: headers, params: {}
+          get "/lettings-logs/#{lettings_log.id}/lead-tenant-age", headers: headers, params: {}
           expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}")
         end
       end
 
       context "with a question that isn't enabled yet" do
         it "routes back to the tasklist page" do
-          get "/lettings-logs/#{lettings_log.id}/conditional-question-no-second-page", headers: headers, params: {}
-          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}")
+          get "/lettings-logs/#{setup_complete_lettings_log.id}/armed-forces-injured", headers: headers, params: {}
+          expect(response).to redirect_to("/lettings-logs/#{setup_complete_lettings_log.id}")
         end
       end
 
@@ -495,7 +452,6 @@ RSpec.describe FormController, type: :request do
         end
 
         it "renders the review page for the sales log" do
-          Timecop.return # TODO: CLDC-3289 this can be removed when the Timecop freezing at the top of the describe GET is removed
           log = create(:sales_log, :completed, assigned_to: user)
           get "/sales-logs/#{log.id}/review", headers: headers, params: { sales_log: true }
           expect(response.body).to match("Review sales log")
@@ -545,15 +501,17 @@ RSpec.describe FormController, type: :request do
         let(:lettings_log) do
           create(
             :lettings_log,
+            :setup_completed,
             assigned_to: user,
           )
         end
-        let(:page_id) { "person_1_age" }
+        let(:page_id) { "lead_tenant_age" }
         let(:params) do
           {
             id: lettings_log.id,
             lettings_log: {
               page: page_id,
+              age1_known: 0,
               age1: answer,
             },
           }
@@ -563,6 +521,7 @@ RSpec.describe FormController, type: :request do
             id: lettings_log.id,
             lettings_log: {
               page: page_id,
+              age1_known: 0,
               age1: valid_answer,
             },
           }
@@ -581,7 +540,7 @@ RSpec.describe FormController, type: :request do
             post "/lettings-logs/#{lettings_log.id}/#{page_id.dasherize}", params: params
             follow_redirect!
             expect(page).to have_content("There is a problem")
-            expect(page).to have_content("Error: What is the tenant’s age?")
+            expect(page).to have_content("Error: Do you know the lead tenant’s age?")
           end
 
           it "resets errors when fixed" do
@@ -751,13 +710,13 @@ RSpec.describe FormController, type: :request do
 
         context "with invalid multiple question answers" do
           let(:page) { Capybara::Node::Simple.new(response.body) }
-          let(:page_id) { "rent" }
+          let(:lettings_log) { create(:lettings_log, :setup_completed, period: 1, assigned_to: user) }
+          let(:page_id) { "rent_weekly" }
           let(:params) do
             {
               id: lettings_log.id,
               lettings_log: {
                 page: page_id,
-                "period" => 10,
                 "supcharg" => 1_000_000,
               },
             }
@@ -771,7 +730,7 @@ RSpec.describe FormController, type: :request do
             post "/lettings-logs/#{lettings_log.id}/#{page_id.dasherize}", params: params
             follow_redirect!
             expect(page).to have_content("There is a problem")
-            expect(page).to have_content("Support Charge must be between 0 and 300.")
+            expect(page).to have_content("Enter a value for the support charge between £0 and £200.00 paid weekly for 52 weeks.")
             expect(page).to have_content("You must answer basic rent.")
             expect(page).to have_content("You must answer personal service charge.")
             expect(page).to have_content("You must answer service charge.")
@@ -794,17 +753,12 @@ RSpec.describe FormController, type: :request do
           end
 
           before do
-            Timecop.freeze(Time.zone.local(2023, 12, 1))
             organisation.stock_owners << stock_owner
             organisation.managing_agents << managing_organisation
             organisation.managing_agents << managing_organisation_too
             organisation.reload
-            lettings_log.update!(owning_organisation: stock_owner, assigned_to: user, managing_organisation: organisation, startdate: Time.zone.local(2023, 5, 1))
+            lettings_log.update!(owning_organisation: stock_owner, assigned_to: user, managing_organisation: organisation)
             lettings_log.reload
-          end
-
-          after do
-            Timecop.unfreeze
           end
 
           it "redirects the same page with errors if validation fails" do
@@ -822,6 +776,7 @@ RSpec.describe FormController, type: :request do
               id: lettings_log.id,
               lettings_log: {
                 page: page_id,
+                age1_known: 0,
                 age1: answer,
                 age2: 2000,
               },
@@ -1146,25 +1101,25 @@ RSpec.describe FormController, type: :request do
         context "when the question has a conditional question" do
           context "and the conditional question is not enabled" do
             context "but is applicable because it has an inferred check answers display value" do
-              let(:page_id) { "property_postcode" }
+              let(:page_id) { "lead_tenant_age" }
               let(:valid_params) do
                 {
                   id: lettings_log.id,
                   lettings_log: {
                     page: page_id,
-                    postcode_known: "0",
-                    postcode_full: "",
+                    age1_known: "1",
+                    age1: "",
                   },
                 }
               end
 
               before do
-                lettings_log.update!(postcode_known: 1, postcode_full: "NW1 8RR")
+                lettings_log.update!(age1_known: 0, age1: 25)
                 post "/lettings-logs/#{lettings_log.id}/#{page_id.dasherize}", params: valid_params
               end
 
               it "does not require you to answer that question" do
-                expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/do-you-know-the-local-authority")
+                expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/lead-tenant-sex-registered-at-birth")
               end
             end
           end
@@ -1176,6 +1131,7 @@ RSpec.describe FormController, type: :request do
               id: lettings_log.id,
               lettings_log: {
                 page: "lead_tenant_age",
+                age1_known: 0,
                 age1: 20,
                 interruption_page_id: "age_lead_tenant_over_retirement_value_check",
               },
@@ -1203,15 +1159,15 @@ RSpec.describe FormController, type: :request do
             {
               id: lettings_log.id,
               lettings_log: {
-                page: "person_1_gender",
-                sex1: "F",
-                interruption_page_id: "retirement_value_check",
+                page: "lead_tenant_gender_same_as_sex",
+                gender_same_as_sex1: 1,
+                interruption_page_id: "gender_lead_tenant_over_retirement_value_check",
               },
             }
           end
 
           before do
-            post "/lettings-logs/#{lettings_log.id}/lead-tenant-gender-identity?referrer=interruption_screen", params:
+            post "/lettings-logs/#{lettings_log.id}/lead-tenant-gender-same-as-sex?referrer=interruption_screen", params:
           end
 
           it "displays a success banner without crashing" do
@@ -1222,7 +1178,7 @@ RSpec.describe FormController, type: :request do
 
         context "when requesting a soft validation page for validation that isn't triggering" do
           before do
-            get "/lettings-logs/#{lettings_log.id}/retirement-value-check", headers: headers.merge({ "HTTP_REFERER" => referrer })
+            get "/lettings-logs/#{lettings_log.id}/age-lead-tenant-over-retirement-value-check", headers: headers.merge({ "HTTP_REFERER" => referrer })
           end
 
           context "when the referrer header has interruption_screen" do
@@ -1252,7 +1208,7 @@ RSpec.describe FormController, type: :request do
             let(:page_path) { page_id.dasherize }
 
             it "directs to the question page" do
-              expect(response.body).to include("What is the tenant’s age?")
+              expect(response.body).to include("Do you know the lead tenant’s age?")
               expect(response.body).to include("Skip for now")
             end
           end
@@ -1269,6 +1225,7 @@ RSpec.describe FormController, type: :request do
         end
 
         context "when owning organisation is an organisation merged into user organisation" do
+          let(:lettings_log) { create(:lettings_log, assigned_to: user) }
           let(:params) do
             {
               id: lettings_log.id,
@@ -1297,6 +1254,7 @@ RSpec.describe FormController, type: :request do
         end
 
         context "when owning organisation changes from merged organisation to absorbing user organisation" do
+          let(:lettings_log) { create(:lettings_log, assigned_to: user) }
           let(:params) do
             {
               id: lettings_log.id,
@@ -1324,14 +1282,14 @@ RSpec.describe FormController, type: :request do
           end
         end
 
-        context "when the sale date changes from 2024 to 2023" do
+        context "when the sale date changes to a different date in the same collection year" do
           let(:sales_log) { create(:sales_log, owning_organisation: organisation, managing_organisation:, assigned_to: user) }
           let(:params) do
             {
               id: sales_log.id,
               sales_log: {
                 page: "completion_date",
-                "saledate" => "30/6/2023",
+                "saledate" => (current_collection_start_date + 2.days).strftime("%-d/%-m/%Y"),
               },
             }
           end
@@ -1340,51 +1298,6 @@ RSpec.describe FormController, type: :request do
           before do
             organisation.managing_agents << managing_organisation
             organisation.reload
-            sales_log.saledate = Time.zone.local(2024, 5, 1)
-            sales_log.save!(validate: false)
-            sales_log.reload
-            Timecop.freeze(Time.zone.local(2024, 5, 1))
-            Singleton.__init__(FormHandler)
-          end
-
-          after do
-            Timecop.unfreeze
-            Singleton.__init__(FormHandler)
-          end
-
-          it "sets managing organisation to assigned to organisation" do
-            post "/sales-logs/#{sales_log.id}/completion-date", params: params
-            sales_log.reload
-            expect(sales_log.owning_organisation).to eq(organisation)
-            expect(sales_log.managing_organisation).to eq(organisation)
-          end
-        end
-
-        context "when the sale date changes from 2024 to a different date in 2024" do
-          let(:sales_log) { create(:sales_log, owning_organisation: organisation, managing_organisation:, assigned_to: user) }
-          let(:params) do
-            {
-              id: sales_log.id,
-              sales_log: {
-                page: "completion_date",
-                "saledate" => "30/06/2024",
-              },
-            }
-          end
-          let(:managing_organisation) { create(:organisation) }
-
-          before do
-            Timecop.freeze(Time.zone.local(2024, 12, 1))
-            Singleton.__init__(FormHandler)
-            organisation.managing_agents << managing_organisation
-            organisation.reload
-            sales_log.update!(saledate: Time.zone.local(2024, 12, 1))
-            sales_log.reload
-          end
-
-          after do
-            Timecop.return
-            Singleton.__init__(FormHandler)
           end
 
           it "does not set managing organisation to assigned to organisation" do
@@ -1509,13 +1422,13 @@ RSpec.describe FormController, type: :request do
       end
 
       context "with checkbox questions" do
+        let(:lettings_log) { create(:lettings_log, :setup_completed, assigned_to: user) }
         let(:lettings_log_form_params) do
           {
             id: lettings_log.id,
             lettings_log: {
-              page: "accessibility_requirements",
-              accessibility_requirements:
-                                     %w[housingneeds_b],
+              page: "allocation_system",
+              letting_allocation: %w[cbl],
             },
           }
         end
@@ -1524,25 +1437,26 @@ RSpec.describe FormController, type: :request do
           {
             id: lettings_log.id,
             lettings_log: {
-              page: "accessibility_requirements",
-              accessibility_requirements: %w[housingneeds_c],
+              page: "allocation_system",
+              letting_allocation: %w[cap],
             },
           }
         end
 
         it "sets checked items to true" do
-          post "/lettings-logs/#{lettings_log.id}/accessibility-requirements", params: lettings_log_form_params
+          post "/lettings-logs/#{lettings_log.id}/allocation-system", params: lettings_log_form_params
           lettings_log.reload
 
-          expect(lettings_log.housingneeds_b).to eq(1)
+          expect(lettings_log.cbl).to eq(1)
         end
 
         it "sets previously submitted items to false when resubmitted with new values" do
-          post "/lettings-logs/#{lettings_log.id}/accessibility-requirements", params: new_lettings_log_form_params
+          post "/lettings-logs/#{lettings_log.id}/allocation-system", params: lettings_log_form_params
+          post "/lettings-logs/#{lettings_log.id}/allocation-system", params: new_lettings_log_form_params
           lettings_log.reload
 
-          expect(lettings_log.housingneeds_b).to eq(0)
-          expect(lettings_log.housingneeds_c).to eq(1)
+          expect(lettings_log.cbl).to eq(0)
+          expect(lettings_log.cap).to eq(1)
         end
 
         context "with a page having checkbox and non-checkbox questions" do
@@ -1551,10 +1465,8 @@ RSpec.describe FormController, type: :request do
             {
               id: lettings_log.id,
               lettings_log: {
-                page: "accessibility_requirements",
-                accessibility_requirements:
-                                       %w[ housingneeds_a
-                                           housingneeds_f],
+                page: "allocation_system",
+                letting_allocation: %w[cbl chr],
                 tenancycode: tenant_code,
               },
             }
@@ -1562,78 +1474,76 @@ RSpec.describe FormController, type: :request do
           let(:questions_for_page) do
             [
               Form::Question.new(
-                "accessibility_requirements",
+                "letting_allocation",
                 {
                   "type" => "checkbox",
                   "answer_options" =>
-                  { "housingneeds_a" => "Fully wheelchair accessible housing",
-                    "housingneeds_b" => "Wheelchair access to essential rooms",
-                    "housingneeds_c" => "Level access housing",
-                    "housingneeds_f" => "Other disability requirements",
-                    "housingneeds_g" => "No disability requirements",
+                  { "cbl" => "Choice-based lettings (CBL)",
+                    "cap" => "Common Allocation Policy (CAP)",
+                    "chr" => "Common housing register (CHR)",
+                    "accessible_register" => "Accessible housing register",
                     "divider_a" => true,
-                    "housingneeds_h" => "Don’t know" },
+                    "letting_allocation_unknown" => "None of these allocation systems" },
                 }, page
               ),
-              Form::Question.new("tenancycode", { "type" => "text" }, nil),
+              Form::Question.new("tenancycode", { "type" => "text" }, page),
             ]
           end
-          let(:page) { lettings_log.form.get_page("accessibility_requirements") }
+          let(:page) { lettings_log.form.get_page("allocation_system") }
 
           it "updates both question fields" do
             allow(page).to receive(:questions).and_return(questions_for_page)
             post "/lettings-logs/#{lettings_log.id}/#{page.id.dasherize}", params: lettings_log_form_params
             lettings_log.reload
 
-            expect(lettings_log.housingneeds_a).to eq(1)
-            expect(lettings_log.housingneeds_f).to eq(1)
+            expect(lettings_log.cbl).to eq(1)
+            expect(lettings_log.chr).to eq(1)
             expect(lettings_log.tenancycode).to eq(tenant_code)
           end
         end
       end
 
       context "with conditional routing" do
-        let(:validator) { lettings_log._validators[nil].first }
-        let(:lettings_log_form_conditional_question_yes_params) do
+        let(:lettings_log) { create(:lettings_log, :setup_completed, assigned_to: user) }
+        let(:armed_forces_serving_params) do
           {
             id: lettings_log.id,
             lettings_log: {
-              page: "conditional_question",
-              preg_occ: 1,
+              page: "armed_forces",
+              armedforces: 1,
             },
           }
         end
-        let(:lettings_log_form_conditional_question_no_params) do
+        let(:armed_forces_no_params) do
           {
             id: lettings_log.id,
             lettings_log: {
-              page: "conditional_question",
-              preg_occ: 2,
+              page: "armed_forces",
+              armedforces: 2,
             },
           }
         end
-        let(:lettings_log_form_conditional_question_wchair_yes_params) do
+        let(:armed_forces_injured_params) do
           {
             id: lettings_log.id,
             lettings_log: {
-              page: "property_wheelchair_accessible",
-              wchair: 1,
+              page: "armed_forces",
+              armedforces: 4,
             },
           }
         end
 
         it "routes to the appropriate conditional page based on the question answer of the current page" do
-          post "/lettings-logs/#{lettings_log.id}/property-wheelchair-accessible", params: lettings_log_form_conditional_question_yes_params
-          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/conditional-question-yes-page")
+          post "/lettings-logs/#{lettings_log.id}/armed-forces", params: armed_forces_serving_params
+          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/armed-forces-serving")
 
-          post "/lettings-logs/#{lettings_log.id}/property-wheelchair-accessible", params: lettings_log_form_conditional_question_no_params
-          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/conditional-question-no-page")
+          post "/lettings-logs/#{lettings_log.id}/armed-forces", params: armed_forces_no_params
+          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/pregnant")
         end
 
         it "routes to the page if at least one of the condition sets is met" do
-          post "/lettings-logs/#{lettings_log.id}/property-wheelchair-accessible", params: lettings_log_form_conditional_question_wchair_yes_params
-          post "/lettings-logs/#{lettings_log.id}/property-wheelchair-accessible", params: lettings_log_form_conditional_question_no_params
-          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/conditional-question-yes-page")
+          post "/lettings-logs/#{lettings_log.id}/armed-forces", params: armed_forces_injured_params
+          expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/armed-forces-injured")
         end
       end
 
@@ -1671,16 +1581,6 @@ RSpec.describe FormController, type: :request do
         end
 
         context "and changing an answer" do
-          before do
-            Timecop.freeze(2024, 5, 6)
-            Singleton.__init__(FormHandler)
-          end
-
-          after do
-            Timecop.return
-            Singleton.__init__(FormHandler)
-          end
-
           it "navigates to follow-up questions when required" do
             post "/lettings-logs/#{lettings_log.id}/needs-type", params: lettings_log_form_needs_type_params, headers: headers.merge({ "HTTP_REFERER" => lettings_log_referrer })
             expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/scheme?referrer=check_answers")
@@ -1688,7 +1588,7 @@ RSpec.describe FormController, type: :request do
 
           it "queues up additional follow-up questions if needed" do
             post "/sales-logs/#{sales_log.id}/shared-ownership-type", params: sales_log_form_ownership_params, headers: headers.merge({ "HTTP_REFERER" => sales_log_referrer })
-            expect(response).to redirect_to("/sales-logs/#{sales_log.id}/shared-ownership-type?referrer=check_answers&unanswered_pages=joint_purchase")
+            expect(response).to redirect_to("/sales-logs/#{sales_log.id}/shared-ownership-type?referrer=check_answers&unanswered_pages=staircasing%2Cjoint_purchase")
           end
 
           it "moves to a queued up follow-up questions if one was provided" do
@@ -1703,27 +1603,18 @@ RSpec.describe FormController, type: :request do
             {
               id: completed_lettings_log.id,
               lettings_log: {
-                page: "net_income_value_check",
+                page: "income_amount_net_income_value_check",
                 net_income_value_check: value,
               },
             }
           end
-          let(:referrer) { "/lettings-logs/#{completed_lettings_log.id}/net-income-value-check?referrer=check_answers" }
-
-          around do |example|
-            Timecop.freeze(Time.zone.local(2022, 1, 1)) do
-              Singleton.__init__(FormHandler)
-              example.run
-            end
-            Timecop.return
-            Singleton.__init__(FormHandler)
-          end
+          let(:referrer) { "/lettings-logs/#{completed_lettings_log.id}/income-amount-net-income-value-check?referrer=check_answers" }
 
           before do
             completed_lettings_log.update!(ecstat1: 1, earnings: 130, hhmemb: 1, benefits: 4) # we're not routing to that page, so it gets cleared?
             allow(completed_lettings_log).to receive(:net_income_soft_validation_triggered?).and_return(true)
             allow(completed_lettings_log.form).to receive_messages(new_logs_end_date: Time.zone.today + 1.day, edit_end_date: Time.zone.today + 2.months)
-            post "/lettings-logs/#{completed_lettings_log.id}/net-income-value-check", params: interrupt_params, headers: headers.merge({ "HTTP_REFERER" => referrer })
+            post "/lettings-logs/#{completed_lettings_log.id}/income-amount-net-income-value-check", params: interrupt_params, headers: headers.merge({ "HTTP_REFERER" => referrer })
           end
 
           context "when yes is answered" do
@@ -1738,7 +1629,7 @@ RSpec.describe FormController, type: :request do
             let(:value) { 1 }
 
             it "redirects to the previous question if 'no' is selected" do
-              expect(response).to redirect_to("/lettings-logs/#{completed_lettings_log.id}/net-income?referrer=check_answers")
+              expect(response).to redirect_to("/lettings-logs/#{completed_lettings_log.id}/income-amount?referrer=check_answers")
             end
           end
         end
@@ -1755,7 +1646,7 @@ RSpec.describe FormController, type: :request do
         end
 
         before do
-          post "/lettings-logs/#{unauthorized_lettings_log.id}/net-income", params: {}
+          post "/lettings-logs/#{unauthorized_lettings_log.id}/tenant-code", params: {}
         end
 
         it "does not let you post form answers to lettings logs you don't have access to" do

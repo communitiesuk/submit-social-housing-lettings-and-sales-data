@@ -16,5 +16,5 @@ class Form::Sales::Questions::PersonAge < ::Form::Question
     @question_number = get_person_question_number(BASE_QUESTION_NUMBERS)
   end
 
-  BASE_QUESTION_NUMBERS = { 2023 => 29, 2024 => 31, 2025 => 29, 2026 => 30 }.freeze
+  BASE_QUESTION_NUMBERS = { 2024 => 31, 2025 => 29, 2026 => 30 }.freeze
 end

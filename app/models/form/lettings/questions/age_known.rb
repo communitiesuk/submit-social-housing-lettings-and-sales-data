@@ -21,8 +21,6 @@ class Form::Lettings::Questions::AgeKnown < ::Form::Question
 
   def question_number
     base_question_number = case form.start_date.year
-                           when 2023
-                             31
                            when 2024
                              30
                            when 2025

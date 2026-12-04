@@ -20,5 +20,5 @@ class Form::Lettings::Questions::TenancyStartDate < ::Form::Question
     I18n.t("forms.#{form.start_date.year}.#{copy_key}.example", default: "", example_date:)
   end
 
-  QUESTION_NUMBER_FROM_YEAR = { 2023 => 5, 2024 => 7, 2025 => 7, 2026 => 7 }.freeze
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 7, 2025 => 7, 2026 => 7 }.freeze
 end

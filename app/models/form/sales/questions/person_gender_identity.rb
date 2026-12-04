@@ -22,5 +22,5 @@ class Form::Sales::Questions::PersonGenderIdentity < ::Form::Question
     "R" => { "value" => "Person prefers not to say" },
   }.freeze
 
-  BASE_QUESTION_NUMBERS = { 2023 => 30, 2024 => 32, 2025 => 30 }.freeze
+  BASE_QUESTION_NUMBERS = { 2024 => 32, 2025 => 30 }.freeze
 end

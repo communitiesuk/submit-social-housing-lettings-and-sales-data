@@ -7,7 +7,7 @@ RSpec.describe Form::Sales::Pages::Buyer2LiveInProperty, type: :model do
 
   let(:page_id) { nil }
   let(:page_definition) { nil }
-  let(:form) { Form.new(nil, current_collection_start_year, [], "sales") }
+  let(:form) { Form.new(current_collection_start_year, [], "sales") }
   let(:subsection) { instance_double(Form::Subsection, form:, depends_on: nil, enabled?: true) }
 
   it "has correct subsection" do
@@ -27,7 +27,7 @@ RSpec.describe Form::Sales::Pages::Buyer2LiveInProperty, type: :model do
   end
 
   context "with year 2024" do
-    let(:form) { Form.new(nil, 2024, [], "sales") }
+    let(:form) { Form.new(2024, [], "sales") }
 
     context "when routing" do
       before do
@@ -85,7 +85,7 @@ RSpec.describe Form::Sales::Pages::Buyer2LiveInProperty, type: :model do
   end
 
   context "with year 2025" do
-    let(:form) { Form.new(nil, 2025, [], "sales") }
+    let(:form) { Form.new(2025, [], "sales") }
 
     before do
       allow(log).to receive(:form).and_return(form)

@@ -5,8 +5,8 @@ RSpec.describe Form::Sales::Pages::LivingBeforePurchase, type: :model do
 
   let(:page_id) { nil }
   let(:page_definition) { nil }
-  let(:start_year) { 2022 }
-  let(:form) { Form.new(nil, start_year, [], "sales") }
+  let(:start_year) { 2024 }
+  let(:form) { Form.new(start_year, [], "sales") }
   let(:subsection) { instance_double(Form::Subsection, depends_on: nil, form:) }
 
   it "has correct subsection" do
@@ -16,20 +16,8 @@ RSpec.describe Form::Sales::Pages::LivingBeforePurchase, type: :model do
   describe "questions" do
     let(:subsection) { instance_double(Form::Subsection, form:, depends_on: nil) }
 
-    context "when 2022" do
-      let(:start_year) { 2022 }
-
-      it "has correct questions" do
-        expect(page.questions.map(&:id)).to eq(%w[proplen])
-      end
-    end
-
-    context "when 2023" do
-      let(:start_year) { 2023 }
-
-      it "has correct questions" do
-        expect(page.questions.map(&:id)).to eq(%w[proplen_asked proplen])
-      end
+    it "has correct questions" do
+      expect(page.questions.map(&:id)).to eq(%w[proplen_asked proplen])
     end
   end
 

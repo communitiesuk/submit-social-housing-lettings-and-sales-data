@@ -25,12 +25,7 @@ class Form::Sales::Questions::PersonRelationshipToBuyer1 < ::Form::Question
   end
 
   def question_number
-    base_question_number = case form.start_date.year
-                           when 2023
-                             28
-                           else
-                             30
-                           end
+    base_question_number = 30
 
     base_question_number + (form.person_question_count * @person_index)
   end

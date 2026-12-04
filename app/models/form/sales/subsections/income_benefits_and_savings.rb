@@ -52,8 +52,6 @@ class Form::Sales::Subsections::IncomeBenefitsAndSavings < ::Form::Subsection
 private
 
   def previous_shared_page
-    if form.start_date.year >= 2023
-      Form::Sales::Pages::PreviousShared.new(nil, nil, self)
-    end
+    Form::Sales::Pages::PreviousShared.new(nil, nil, self)
   end
 end
