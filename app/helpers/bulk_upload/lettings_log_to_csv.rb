@@ -15,7 +15,7 @@ class BulkUpload::LettingsLogToCsv
   def to_csv_row(seed: nil)
     year = log.collection_start_year
     case year
-    when 2024, 2025, 2026
+    when 2024, 2025, 2026, 2027
       to_year_csv_row(year, seed:)
     else
       raise NotImplementedError "No mapping function implemented for year #{year}"
@@ -71,6 +71,176 @@ class BulkUpload::LettingsLogToCsv
 
   def default_2026_field_numbers
     (1..BulkUpload::Lettings::Year2026::CsvParser::FIELDS).to_a
+  end
+
+  def default_2027_field_numbers
+    (1..BulkUpload::Lettings::Year2027::CsvParser::FIELDS).to_a
+  end
+
+  def to_2027_row
+    [
+      overrides[:organisation_id] || log.owning_organisation&.old_visible_id, # 1
+      overrides[:managing_organisation_id] || log.managing_organisation&.old_visible_id,
+      log.assigned_to&.email,
+      log.needstype,
+      log.scheme&.id ? "S#{log.scheme&.id}" : "",
+      log.location&.id,
+      renewal,
+      log.startdate&.day,
+      log.startdate&.month,
+
+      log.startdate&.strftime("%y"), # 10
+      rent_type,
+      log.irproduct_other,
+      log.tenancycode,
+      log.propcode,
+      log.declaration,
+      log.rsnvac,
+      log.unitletas,
+      log.uprn,
+      log.address_line1&.tr(",", " "),
+
+      log.address_line2&.tr(",", " "), # 20
+      log.town_or_city&.tr(",", " "),
+      log.county&.tr(",", " "),
+      ((log.postcode_full || "").split(" ") || [""]).first,
+      ((log.postcode_full || "").split(" ") || [""]).last,
+      log.la,
+      log.unittype_gn,
+      log.wchair,
+      log.beds,
+      log.voiddate&.day,
+
+      log.voiddate&.month, # 30
+      log.voiddate&.strftime("%y"),
+      log.mrcdate&.day,
+      log.mrcdate&.month,
+      log.mrcdate&.strftime("%y"),
+      log.sheltered,
+      log.joint,
+      log.startertenancy,
+      log.tenancy,
+      log.tenancyother,
+
+      log.tenancylength, # 40
+      log.age1 || overrides[:age1],
+      log.sexrab1,
+      log.gender_same_as_sex1,
+      log.gender_description1,
+      log.ethnic,
+      log.nationality_all_group,
+      log.ecstat1,
+      log.age2 || overrides[:age2],
+      relat_number(log.relat2),
+
+      log.sexrab2, # 50
+      log.gender_same_as_sex2,
+      log.gender_description2,
+      log.ecstat2,
+      log.age3 || overrides[:age3],
+      relat_number(log.relat3),
+      log.sexrab3,
+      log.gender_same_as_sex3,
+      log.gender_description3,
+      log.ecstat3,
+
+      log.age4 || overrides[:age4], # 60
+      relat_number(log.relat4),
+      log.sexrab4,
+      log.gender_same_as_sex4,
+      log.gender_description4,
+      log.ecstat4,
+      log.age5 || overrides[:age5],
+      relat_number(log.relat5),
+      log.sexrab5,
+      log.gender_same_as_sex5,
+
+      log.gender_description5, # 70
+      log.ecstat5,
+      log.age6 || overrides[:age6],
+      relat_number(log.relat6),
+      log.sexrab6,
+      log.gender_same_as_sex6,
+      log.gender_description6,
+      log.ecstat6,
+      log.age7 || overrides[:age7],
+      relat_number(log.relat7),
+
+      log.sexrab7, # 80
+      log.gender_same_as_sex7,
+      log.gender_description7,
+      log.ecstat7,
+      log.age8 || overrides[:age8],
+      relat_number(log.relat8),
+      log.sexrab8,
+      log.gender_same_as_sex8,
+      log.gender_description8,
+      log.ecstat8,
+
+      log.armedforces, # 90
+      log.leftreg,
+      log.reservist,
+      log.preg_occ,
+      log.housingneeds_a,
+      log.housingneeds_b,
+      log.housingneeds_c,
+      log.housingneeds_f,
+      log.housingneeds_g,
+      log.housingneeds_h,
+
+      overrides[:illness] || log.illness, # 100
+      log.illness_type_1,
+      log.illness_type_2,
+      log.illness_type_3,
+      log.illness_type_4,
+      log.illness_type_5,
+      log.illness_type_6,
+      log.illness_type_7,
+      log.illness_type_8,
+      log.illness_type_9,
+
+      log.illness_type_10, # 110
+      log.layear,
+      log.waityear,
+      log.reason,
+      log.reasonother,
+      log.prevten,
+      homeless,
+      previous_postcode_known,
+      ((log.ppostcode_full || "").split(" ") || [""]).first,
+      ((log.ppostcode_full || "").split(" ") || [""]).last,
+
+      log.prevloc, # 120
+      log.reasonpref,
+      log.rp_homeless,
+      log.rp_insan_unsat,
+      log.rp_medwel,
+      log.rp_hardship,
+      log.rp_dontknow,
+      cbl,
+      chr,
+      cap,
+
+      accessible_register, # 130
+      log.owning_organisation.la? ? log.referral_register : nil,
+      log.owning_organisation.prp? ? log.referral_register : nil,
+      log.owning_organisation.prp? ? log.referral_noms : nil,
+      log.owning_organisation.prp? ? log.referral_org : nil,
+      net_income_known,
+      log.incfreq,
+      log.earnings,
+      log.hb,
+      log.benefits,
+
+      log.household_charge, # 140
+      log.period,
+      log.brent,
+      log.scharge,
+      log.pscharge,
+      log.supcharg,
+      log.hbrentshortfall,
+      log.tshortfall,
+    ]
   end
 
   def to_2026_row
