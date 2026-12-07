@@ -9,6 +9,7 @@ module DerivedVariables::LettingsLogVariables
     4 => 3, # "London Living Rent"  => "Intermediate Rent"
     5 => 3, # "Other intermediate rent product"  => "Intermediate Rent"
     6 => 4, # "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"  => "Specified accommodation"
+    8 => 3, # "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance"  => "Intermediate Rent"
   }.freeze
 
   UNITLETAS_MAPPING = {
@@ -19,6 +20,7 @@ module DerivedVariables::LettingsLogVariables
     4 => 7, # "London Living Rent"  => "London Living Rent basis"
     5 => 8, # "Other intermediate rent product"  => "Another Intermediate Rent basis"
     6 => 9, # "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"  => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"
+    8 => 10, # "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" => "Key Worker Living Rent basis - Specific type of intermediate rented housing available in London, in line with GLA guidance"
   }.freeze
 
   RENTTYPE_DETAIL_MAPPING = {
@@ -29,6 +31,7 @@ module DerivedVariables::LettingsLogVariables
     4 => 5,
     5 => 6,
     6 => 7,
+    8 => 8,
   }.freeze
 
   def set_derived_fields!
@@ -465,6 +468,7 @@ private
   def get_irproduct
     return 1 if rent_type == 3
     return 2 if rent_type == 4
+    return 4 if rent_type == 8
 
     3 if rent_type == 5
   end

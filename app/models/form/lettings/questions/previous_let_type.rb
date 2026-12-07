@@ -30,11 +30,28 @@ class Form::Lettings::Questions::PreviousLetType < ::Form::Question
     "3" => { "value" => "Don’t know" },
   }.freeze
 
-  QUESTION_NUMBER_FROM_YEAR = { 2024 => 17, 2025 => 14, 2026 => 14 }.freeze
+  ANSWER_OPTIONS_2027_OR_LATER = {
+    "1" => { "value" => "Social rent basis" },
+    "2" => { "value" => "Affordable rent basis" },
+    "5" => { "value" => "London Affordable Rent basis" },
+    "6" => { "value" => "Rent to Buy basis" },
+    "7" => { "value" => "London Living Rent basis - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+    "10" => { "value" => "Key Worker Living Rent basis - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+    "8" => { "value" => "Another Intermediate Rent basis" },
+    "9" => { "value" => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels" },
+    "divider" => { "value" => true },
+    "3" => { "value" => "Don’t know" },
+  }.freeze
+
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 17, 2025 => 14, 2026 => 14, 2027 => 14 }.freeze
 
   def answer_options
-    return ANSWER_OPTIONS_AFTER_2025 if form.start_year_2025_or_later?
-
-    ANSWER_OPTIONS
+    if form.start_year_2027_or_later?
+      ANSWER_OPTIONS_2027_OR_LATER
+    elsif form.start_year_2025_or_later?
+      ANSWER_OPTIONS_AFTER_2025
+    else
+      ANSWER_OPTIONS
+    end
   end
 end
