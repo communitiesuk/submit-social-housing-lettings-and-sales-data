@@ -31,7 +31,7 @@ class TestDataController < ApplicationController
     redirect_to lettings_log_path(log)
   end
 
-  %w[2025 2026].each do |year|
+  %w[2026 2027].each do |year|
     define_method("create_#{year}_test_lettings_bulk_upload") do
       return render_not_found unless FeatureToggle.create_test_logs_enabled?
 
@@ -51,8 +51,6 @@ class TestDataController < ApplicationController
                                        }
     end
   end
-
-  def create_2025_test_sales_bulk_upload; end
 
   def create_test_sales_log
     return render_not_found unless FeatureToggle.create_test_logs_enabled?
@@ -82,7 +80,7 @@ class TestDataController < ApplicationController
     redirect_to sales_log_path(log)
   end
 
-  %w[2025 2026].each do |year|
+  %w[2026 2027].each do |year|
     define_method("create_#{year}_test_sales_bulk_upload") do
       return render_not_found unless FeatureToggle.create_test_logs_enabled?
 

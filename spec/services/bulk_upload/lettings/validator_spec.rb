@@ -194,6 +194,24 @@ RSpec.describe BulkUpload::Lettings::Validator do
           expect(error.col).to eql("EA") # this may change when adding a new field as the cols are in a random order
         end
       end
+
+      context "and in 2027", metadata: { year: 27 } do
+        let(:year) { 2027 }
+
+        it "create validation error with correct values" do
+          validator.call
+
+          error = BulkUploadError.find_by(field: "field_4")
+
+          expect(error.field).to eql("field_4")
+          expect(error.error).to eql("You must answer needs type.")
+          expect(error.tenant_code).to eql(log.tenancycode)
+          expect(error.property_ref).to eql(log.propcode)
+          expect(error.row).to eql("2")
+          expect(error.cell).to eql("EA2") # this may change when adding a new field as the cols are in a random order
+          expect(error.col).to eql("EA") # this may change when adding a new field as the cols are in a random order
+        end
+      end
     end
 
     context "when duplicate rows present" do
