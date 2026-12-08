@@ -128,7 +128,7 @@ class BulkUpload::Lettings::Year2027::RowParser
     field_121: "Was the household given 'reasonable preference' by the local authority?",
     field_122: "Reasonable preference reason — They were homeless or about to lose their home (within 56 days)",
     field_123: "Reasonable preference reason — They were living in unsanitary, overcrowded or unsatisfactory housing",
-    field_124: "Reasonable preference reason — They needed to move due to medical and welfare reasons (including disability)",
+    field_124: "Reasonable preference reason — They needed to move due to medical and welfare reasons (including disability and domestic violence)",
     field_125: "Reasonable preference reason — They needed to move to avoid hardship to themselves or others",
     field_126: "Reasonable preference reason — Don't know",
     field_127: "How was this letting allocated? — Choice based Lettings (CBL)",
