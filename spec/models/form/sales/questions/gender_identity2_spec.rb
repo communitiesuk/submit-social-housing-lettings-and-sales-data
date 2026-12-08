@@ -35,7 +35,7 @@ RSpec.describe Form::Sales::Questions::GenderIdentity2, type: :model do
       "F" => { "value" => "Female" },
       "M" => { "value" => "Male" },
       "X" => { "value" => "Non-binary" },
-      "R" => { "value" => "Buyer prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

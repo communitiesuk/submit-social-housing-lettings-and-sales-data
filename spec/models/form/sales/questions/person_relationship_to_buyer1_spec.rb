@@ -31,7 +31,7 @@ RSpec.describe Form::Sales::Questions::PersonRelationshipToBuyer1, type: :model 
       "P" => { "value" => "Partner" },
       "C" => { "value" => "Child" },
       "X" => { "value" => "Other" },
-      "R" => { "value" => "Person prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

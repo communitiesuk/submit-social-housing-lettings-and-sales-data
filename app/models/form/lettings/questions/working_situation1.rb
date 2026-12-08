@@ -21,7 +21,7 @@ class Form::Lettings::Questions::WorkingSituation1 < ::Form::Question
         "5" => { "value" => "Retired" },
         "0" => { "value" => "Other" },
         "divider" => { "value" => true },
-        "10" => { "value" => "Tenant prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
       }
     else
       {
@@ -35,7 +35,7 @@ class Form::Lettings::Questions::WorkingSituation1 < ::Form::Question
         "5" => { "value" => "Retired" },
         "0" => { "value" => "Other" },
         "divider" => { "value" => true },
-        "10" => { "value" => "Tenant prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
       }
     end
   end

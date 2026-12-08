@@ -20,7 +20,7 @@ class Form::Sales::Questions::GenderSameAsSex < ::Form::Question
       "1" => { "value" => "Yes" },
       "2" => { "value" => "No, enter gender identity" },
       "divider" => { "value" => true },
-      "3" => { "value" => "#{@buyer ? 'Buyer' : 'Person'} prefers not to say" },
+      "3" => { "value" => "Prefers not to say" },
     }.freeze
   end
 

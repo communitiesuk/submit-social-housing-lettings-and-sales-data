@@ -7,7 +7,7 @@ class Form::Sales::Questions::Buyer2RelationshipToBuyer1YesNo < ::Form::Question
     @answer_options = {
       "P" => { "value" => "Yes" },
       "X" => { "value" => "No" },
-      "R" => { "value" => "Buyer prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     }
     @inferred_check_answers_value = [{
       "condition" => {

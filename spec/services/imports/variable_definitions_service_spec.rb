@@ -3,6 +3,17 @@ require "rails_helper"
 RSpec.describe Imports::VariableDefinitionsService, type: :service do
   let(:path) { "spec/fixtures/variable_definitions" }
   let(:service) { described_class.new(path:) }
+  let(:start_years_by_log_type) do
+    {
+      "lettings" => [23, 24, 26, 27],
+      "sales" => [23, 24, 26],
+    }
+  end
+  let(:file_names) do
+    start_years_by_log_type.flat_map do |log_type, start_years|
+      start_years.map { |year| "#{log_type}_download_#{year}_#{year + 1}.csv" }
+    end
+  end
 
   describe "#initialize" do
     it "initializes with the correct path and count" do
@@ -13,13 +24,13 @@ RSpec.describe Imports::VariableDefinitionsService, type: :service do
 
   describe "#call" do
     before do
-      allow(Dir).to receive(:glob).and_return(%w[lettings_download_23_24.csv lettings_download_24_25.csv lettings_download_26_27.csv sales_download_23_24.csv sales_download_24_25.csv sales_download_26_27.csv])
+      allow(Dir).to receive(:glob).and_return(file_names)
       allow(service).to receive(:process_file)
     end
 
     it "processes each file in the directory" do
       service.call
-      %w[lettings_download_23_24.csv lettings_download_24_25.csv lettings_download_26_27.csv sales_download_23_24.csv sales_download_24_25.csv sales_download_26_27.csv].each do |file|
+      file_names.each do |file|
         expect(service).to have_received(:process_file).with(file)
       end
     end

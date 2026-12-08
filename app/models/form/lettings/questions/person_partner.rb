@@ -13,7 +13,7 @@ class Form::Lettings::Questions::PersonPartner < ::Form::Question
     {
       "P" => { "value" => "Yes" },
       "X" => { "value" => "No" },
-      "R" => { "value" => "Tenant prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     }
   end
 

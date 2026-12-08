@@ -35,7 +35,7 @@ RSpec.describe Form::Sales::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -48,7 +48,7 @@ RSpec.describe Form::Sales::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Buyer prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -83,7 +83,7 @@ RSpec.describe Form::Sales::Questions::GenderSameAsSex, type: :model do
     end
 
     it "has the correct answer_options with Buyer label" do
-      expect(question.answer_options["3"]).to eq({ "value" => "Buyer prefers not to say" })
+      expect(question.answer_options["3"]).to eq({ "value" => "Prefers not to say" })
     end
   end
 

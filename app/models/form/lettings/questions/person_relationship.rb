@@ -15,7 +15,7 @@ class Form::Lettings::Questions::PersonRelationship < ::Form::Question
       "C" => { "value" => "Child" },
       "X" => { "value" => "Other" },
       "divider" => { "value" => true },
-      "R" => { "value" => "Person prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     }
   end
 
