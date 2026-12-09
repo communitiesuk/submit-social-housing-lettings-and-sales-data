@@ -138,7 +138,7 @@ class BulkUpload::Lettings::Year2027::RowParser
     field_131: "What was the source of referral for this letting? - LA properties",
     field_132: "What was the source of referral for this letting? - PRP properties part 1",
     field_133: "What was the source of referral for this letting? - PRP properties part 2",
-    field_134: "What was the source of referral for this letting? - PRP properties part 3",
+    field_134: "What was the source of referral for this letting? - LA properties part 2 / PRP properties part 3",
     field_135: "Do you know the household's combined total income after tax?",
     field_136: "How often does the household receive income?",
     field_137: "How much income does the household have in total?",
@@ -1077,7 +1077,7 @@ private
 
   def field_referral_register_la_valid?
     if owning_organisation&.la?
-      [1, 2, 3, 4].include?(field_131)
+      [1, 2, 3, 4, 10].include?(field_131)
     else
       field_131.blank?
     end
@@ -1103,6 +1103,25 @@ private
   end
 
   def field_referral_org_valid?
+    if owning_organisation&.la?
+      field_referral_org_la_valid?
+    else
+      field_referral_org_prp_valid?
+    end
+  end
+
+  def field_referral_org_la_valid?
+    case field_131
+    when 3
+      [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31].include?(field_134)
+    when 10
+      [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42].include?(field_134)
+    else
+      field_134.blank?
+    end
+  end
+
+  def field_referral_org_prp_valid?
     case field_133
     when 1
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].include?(field_134)
@@ -1908,8 +1927,6 @@ private
     return unless owning_organisation
     return unless referral_fields_valid?
 
-    if owning_organisation.prp?
-      field_134
-    end
+    field_134
   end
 end
