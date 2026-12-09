@@ -514,12 +514,6 @@ class LettingsLog < Log
     homeless == 1
   end
 
-  def is_london_rent?
-    # 2: London Affordable Rent
-    # 4: London Living Rent
-    [2, 4].include?(rent_type)
-  end
-
   def previous_tenancy_was_foster_care?
     # 13: Children's home or foster care
     prevten == 13
