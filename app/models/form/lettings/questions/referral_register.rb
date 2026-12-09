@@ -12,7 +12,25 @@ class Form::Lettings::Questions::ReferralRegister < ::Form::Question
   end
 
   def answer_options
-    if @provider_type == :la
+    if @provider_type == :la && form.start_year_2027_or_later?
+      {
+        "1" => {
+          "value" => "Renewal to the same tenant in the same property",
+        },
+        "2" => {
+          "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
+        },
+        "3" => {
+          "value" => "From a housing register (waiting list)",
+        },
+        "10" => {
+          "value" => "From outside the housing register (waiting list)",
+        },
+        "4" => {
+          "value" => "Tenant applied directly (not via housing register)",
+        },
+      }.freeze
+    elsif @provider_type == :la
       {
         "1" => {
           "value" => "Renewal to the same tenant in the same property",

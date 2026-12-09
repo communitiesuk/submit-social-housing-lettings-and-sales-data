@@ -838,6 +838,14 @@ class LettingsLog < Log
     referral_is_from_housing_register? && referral_noms == 7
   end
 
+  def la_referral_is_from_housing_register?
+    referral_register == 3
+  end
+
+  def la_referral_is_from_outside_housing_register?
+    referral_register == 10
+  end
+
 private
 
   def reset_invalid_unresolved_log_fields!
