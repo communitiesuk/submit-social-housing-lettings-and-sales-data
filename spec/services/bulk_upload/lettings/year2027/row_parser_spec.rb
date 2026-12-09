@@ -1644,6 +1644,26 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
     end
 
+    describe "#field_11" do # rent type
+      context "when Key Worker Living Rent" do
+        let(:attributes) { setup_section_params.merge({ field_11: "8" }) }
+
+        it "does not add a setup error" do
+          parser.valid?
+          expect(parser.errors.where(:field_11, category: :setup)).to be_empty
+        end
+      end
+
+      context "when not a valid option" do
+        let(:attributes) { setup_section_params.merge({ field_11: "9" }) }
+
+        it "adds a setup error" do
+          parser.valid?
+          expect(parser.errors.where(:field_11, category: :setup).map(&:message)).to include(I18n.t("validations.lettings.2027.bulk_upload.invalid_option", question: "rent type."))
+        end
+      end
+    end
+
     describe "#field_7" do # renewal
       context "when blank" do
         let(:attributes) { { bulk_upload:, field_1: owning_org.old_visible_id, field_2: owning_org.old_visible_id, field_7: "" } }
@@ -2033,6 +2053,15 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
         it "returns an error" do
           parser.valid?
           expect(parser.errors[:field_17]).to be_present
+        end
+      end
+
+      context "when Key Worker Living Rent basis" do
+        let(:attributes) { setup_section_params.merge({ field_17: "10" }) }
+
+        it "does not return an error" do
+          parser.valid?
+          expect(parser.errors[:field_17]).to be_empty
         end
       end
     end
@@ -2731,6 +2760,16 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.log.public_send(hash[:attribute])).to be_nil
             end
           end
+        end
+      end
+    end
+
+    describe "#rent_type" do
+      context "when field_11 is Key Worker Living Rent ie 8" do
+        let(:attributes) { { bulk_upload:, field_11: 8 } }
+
+        it "sets value to 7" do
+          expect(parser.log.rent_type).to eq(7)
         end
       end
     end
