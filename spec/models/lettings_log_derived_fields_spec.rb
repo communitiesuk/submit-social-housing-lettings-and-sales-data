@@ -1026,7 +1026,7 @@ RSpec.describe LettingsLog, type: :model do
     end
 
     it "when rent_type is Key Worker Living Rent derives renttype as Intermediate Rent" do
-      log.rent_type = 8
+      log.rent_type = 7
       expect { log.set_derived_fields! }.to change(log, :renttype).to 3
     end
   end
@@ -1036,7 +1036,7 @@ RSpec.describe LettingsLog, type: :model do
       { rent_type: 3, label: "Rent to Buy", expected_irproduct: 1 },
       { rent_type: 4, label: "London Living Rent", expected_irproduct: 2 },
       { rent_type: 5, label: "Other intermediate rent product", expected_irproduct: 3 },
-      { rent_type: 8, label: "Key Worker Living Rent", expected_irproduct: 4 },
+      { rent_type: 7, label: "Key Worker Living Rent", expected_irproduct: 4 },
     ].each do |test_case|
       it "when rent_type is #{test_case[:label]} derives irproduct as #{test_case[:expected_irproduct]}" do
         log.rent_type = test_case[:rent_type]
@@ -1058,7 +1058,7 @@ RSpec.describe LettingsLog, type: :model do
     end
 
     it "clears irproduct when rent_type changes from an intermediate to a non-intermediate rent type" do
-      log.rent_type = 8
+      log.rent_type = 7
       log.set_derived_fields!
       log.rent_type = 1
       expect { log.set_derived_fields! }.to change(log, :irproduct).from(4).to(nil)
@@ -1318,7 +1318,7 @@ RSpec.describe LettingsLog, type: :model do
 
       context "when rent_type is Key Worker Living Rent", metadata: { year: 27 } do
         let(:startdate) { collection_start_date_for_year(2027) }
-        let(:rent_type) { 8 }
+        let(:rent_type) { 7 }
         let(:expected_unitletas) { 10 }
 
         it "derives the most recent let type as Key Worker Living Rent basis if it is a renewal" do

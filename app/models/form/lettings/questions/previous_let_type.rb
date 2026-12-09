@@ -18,7 +18,7 @@ class Form::Lettings::Questions::PreviousLetType < ::Form::Question
     "3" => { "value" => "Don’t know" },
   }.freeze
 
-  ANSWER_OPTIONS_AFTER_2025 = {
+  ANSWER_OPTIONS_2025_OR_LATER = {
     "1" => { "value" => "Social rent basis" },
     "2" => { "value" => "Affordable rent basis" },
     "5" => { "value" => "London Affordable Rent basis" },
@@ -49,7 +49,7 @@ class Form::Lettings::Questions::PreviousLetType < ::Form::Question
     if form.start_year_2027_or_later?
       ANSWER_OPTIONS_2027_OR_LATER
     elsif form.start_year_2025_or_later?
-      ANSWER_OPTIONS_AFTER_2025
+      ANSWER_OPTIONS_2025_OR_LATER
     else
       ANSWER_OPTIONS
     end

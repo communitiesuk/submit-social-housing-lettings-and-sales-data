@@ -200,7 +200,7 @@ class LettingsLog < Log
     london_living_rent: 4,
     other_intermediate_rent_product: 5,
     specified_accommodation: 6,
-    key_worker_living_rent: 8,
+    key_worker_living_rent: 7,
   }.freeze
 
   def form

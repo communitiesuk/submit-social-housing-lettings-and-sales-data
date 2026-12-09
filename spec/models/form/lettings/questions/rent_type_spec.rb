@@ -47,14 +47,14 @@ RSpec.describe Form::Lettings::Questions::RentType, type: :model do
         "2" => { "value" => "London Affordable Rent" },
         "3" => { "value" => "Rent to Buy" },
         "4" => { "value" => "London Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
-        "8" => { "value" => "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+        "7" => { "value" => "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
         "5" => { "value" => "Other intermediate rent product" },
         "6" => { "value" => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels" },
       })
     end
 
     it "shows Key Worker Living Rent directly after London Living Rent" do
-      expect(question.answer_options.keys).to eq(%w[0 1 2 3 4 8 5 6])
+      expect(question.answer_options.keys).to eq(%w[0 1 2 3 4 7 5 6])
     end
   end
 

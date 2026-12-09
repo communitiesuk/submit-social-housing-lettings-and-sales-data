@@ -12,7 +12,7 @@ RSpec.describe Form::Lettings::Pages::RentType, type: :model do
 
   before do
     allow(subsection).to receive(:form).and_return(form)
-    allow(form).to receive_messages(start_year_2025_or_later?: false, start_year_2027_or_later?: false)
+    allow(form).to receive_messages(start_year_2025_or_later?: true, start_year_2027_or_later?: true)
   end
 
   it "has correct subsection" do
