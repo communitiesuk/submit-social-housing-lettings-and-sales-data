@@ -135,7 +135,7 @@ class BulkUpload::Lettings::Year2027::RowParser
     field_128: "How was this letting allocated? — Common Allocations Policy (CAP)",
     field_129: "How was this letting allocated? — Common Housing Register (CHR)",
     field_130: "How was this letting allocated? — Accessible Housing Register",
-    field_131: "What was the source of referral for this letting? - LA properties",
+    field_131: "What was the source of referral for this letting? - LA properties part 1",
     field_132: "What was the source of referral for this letting? - PRP properties part 1",
     field_133: "What was the source of referral for this letting? - PRP properties part 2",
     field_134: "What was the source of referral for this letting? - PRP properties part 3",
@@ -152,6 +152,7 @@ class BulkUpload::Lettings::Year2027::RowParser
     field_145: "What is the support charge?",
     field_146: "After the household has received any housing-related benefits, will they still need to pay for rent and charges?",
     field_147: "What do you expect the outstanding amount to be?",
+    field_148: "What was the source of referral for this letting? - LA properties part 2",
   }.freeze
 
   RENT_TYPE_BU_MAPPING = {
@@ -339,6 +340,7 @@ class BulkUpload::Lettings::Year2027::RowParser
   attribute :field_145, :decimal
   attribute :field_146, :integer
   attribute :field_147, :decimal
+  attribute :field_148, :integer
 
   validate :validate_valid_radio_option, on: :before_log
 
@@ -1078,7 +1080,7 @@ private
 
   def field_referral_register_la_valid?
     if owning_organisation&.la?
-      [1, 2, 3, 4].include?(field_131)
+      [1, 2, 3, 4, 10].include?(field_131)
     else
       field_131.blank?
     end
@@ -1103,7 +1105,22 @@ private
     end
   end
 
-  def field_referral_org_valid?
+  def field_referral_org_la_valid?
+    if owning_organisation&.la?
+      case field_131
+      when 3
+        [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31].include?(field_148)
+      when 10
+        [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42].include?(field_148)
+      else
+        field_148.blank?
+      end
+    else
+      field_148.blank?
+    end
+  end
+
+  def field_referral_org_prp_valid?
     case field_133
     when 1
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].include?(field_134)
@@ -1115,14 +1132,14 @@ private
   end
 
   def referral_fields_valid?
-    field_referral_register_la_valid? && field_referral_register_prp_valid? && field_referral_noms_valid? && field_referral_org_valid?
+    field_referral_register_la_valid? && field_referral_org_la_valid? && field_referral_register_prp_valid? && field_referral_noms_valid? && field_referral_org_prp_valid?
   end
 
   def validate_referral_fields
     return if renewal?
     return if referral_fields_valid?
 
-    %i[field_131 field_132 field_133 field_134].each do |field|
+    %i[field_131 field_132 field_133 field_134 field_148].each do |field|
       errors.add(field, I18n.t("#{ERROR_BASE_KEY}.referral.invalid_option"))
     end
   end
@@ -1259,7 +1276,7 @@ private
 
       referral_register: %i[field_131 field_132],
       referral_noms: %i[field_133],
-      referral_org: %i[field_134],
+      referral_org: %i[field_134 field_148],
 
       net_income_known: %i[field_135],
       incfreq: %i[field_136],
@@ -1909,7 +1926,9 @@ private
     return unless owning_organisation
     return unless referral_fields_valid?
 
-    if owning_organisation.prp?
+    if owning_organisation.la?
+      field_148
+    else
       field_134
     end
   end
