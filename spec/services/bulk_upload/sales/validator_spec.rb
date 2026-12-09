@@ -174,6 +174,23 @@ RSpec.describe BulkUpload::Sales::Validator do
           expect(error.col).to eql("E")
         end
       end
+
+      context "and in 2027", metadata: { year: 27 } do
+        let(:year) { 2027 }
+
+        it "create validation error with correct values" do
+          validator.call
+
+          error = BulkUploadError.find_by(row: "2", field: "field_4", category: "setup")
+
+          expect(error.field).to eql("field_4")
+          expect(error.error).to eql("You must answer owning organisation.")
+          expect(error.purchaser_code).to eql(log.purchaser_code)
+          expect(error.row).to eql("2")
+          expect(error.cell).to eql("E2")
+          expect(error.col).to eql("E")
+        end
+      end
     end
 
     [

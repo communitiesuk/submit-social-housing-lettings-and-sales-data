@@ -104,6 +104,8 @@ class BulkUpload < ApplicationRecord
                  end
 
     year_class = case year
+                 when 2027
+                   "Year2027"
                  when 2026
                    "Year2026"
                  when 2025
