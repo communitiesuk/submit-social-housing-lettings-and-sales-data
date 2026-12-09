@@ -6,7 +6,7 @@ class Form::Lettings::Pages::ReferralOrgLaHr < ::Form::Page
   end
 
   def questions
-    @questions ||= [Form::Lettings::Questions::ReferralOrgLa.new(nil, nil, self, 3)]
+    @questions ||= [Form::Lettings::Questions::ReferralOrgLa.new(nil, nil, self, true)]
   end
 
   def routed_to?(log, _current_user)
