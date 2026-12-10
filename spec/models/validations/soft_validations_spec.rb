@@ -498,6 +498,107 @@ RSpec.describe Validations::SoftValidations do
           expect(record.no_household_member_likely_to_be_pregnant?).to be false
         end
       end
+
+      context "when a male household member is under 18 and has not answered gender same as sex" do
+        before do
+          record.sexrab1 = "M"
+          record.gender_same_as_sex1 = 1
+          record.hhmemb = 2
+          record.details_known_2 = 0
+          record.age2 = 10
+          record.age2_known = 0
+          record.sexrab2 = "M"
+          record.gender_same_as_sex2 = nil
+        end
+
+        it "does not show the interruption screen, as gender same as sex is asked for all household members in 2026" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be false
+        end
+      end
+    end
+
+    context "when 2027" do
+      let(:start_year) { 2027 }
+
+      before do
+        record.age1 = 43
+        record.age1_known = 0
+        record.sexrab1 = "M"
+        record.gender_same_as_sex1 = 1
+        record.preg_occ = 1
+        record.hhmemb = 2
+        record.details_known_2 = 0
+        record.age2_known = 0
+        record.gender_same_as_sex2 = nil
+      end
+
+      context "when all tenants are male and a household member under 18 is not asked gender same as sex" do
+        before do
+          record.age2 = 10
+          record.sexrab2 = "M"
+        end
+
+        it "shows the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be true
+        end
+      end
+
+      context "when all tenants are male and a household member aged 17 is not asked gender same as sex" do
+        before do
+          record.age2 = 17
+          record.sexrab2 = "M"
+        end
+
+        it "shows the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be true
+        end
+      end
+
+      context "when a female household member under 18 who is not asked gender same as sex is 13 or over" do
+        before do
+          record.age2 = 15
+          record.sexrab2 = "F"
+        end
+
+        it "does not show the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be false
+        end
+      end
+
+      context "when a female household member under 18 who is not asked gender same as sex is under 13" do
+        before do
+          record.age2 = 10
+          record.sexrab2 = "F"
+        end
+
+        it "shows the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be true
+        end
+      end
+
+      context "when a household member aged 18 has not answered gender same as sex" do
+        before do
+          record.age2 = 18
+          record.sexrab2 = "M"
+        end
+
+        it "does not show the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be false
+        end
+      end
+
+      context "when the lead tenant is under 18 and has not answered gender same as sex" do
+        before do
+          record.age1 = 17
+          record.gender_same_as_sex1 = nil
+          record.age2 = 10
+          record.sexrab2 = "M"
+        end
+
+        it "does not show the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be false
+        end
+      end
     end
   end
 
