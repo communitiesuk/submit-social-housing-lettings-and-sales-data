@@ -504,6 +504,8 @@ class BulkUpload::Sales::Year2027::RowParser
 
   validate :validate_service_charge_fields, on: :after_log
 
+  validate :validate_household_members_count, on: :after_log
+
   validate :validate_nulls, on: :after_log
 
   def self.question_for_field(field)
@@ -701,6 +703,27 @@ private
 
   def joint_purchase?
     field_12 == 1
+  end
+
+  def validate_household_members_count
+    return if staircasing?
+    return if field_46.blank? || field_46 >= people_with_details_count
+
+    errors.add(
+      :field_46,
+      I18n.t("#{ERROR_BASE_KEY}.hholdcount.fewer_than_people_with_details", hholdcount: field_46, people_with_details: people_with_details_count),
+      category: :soft_validation,
+    )
+  end
+
+  def people_with_details_count
+    [
+      joint_purchase? || person_2_present?,
+      person_3_present?,
+      person_4_present?,
+      person_5_present?,
+      person_6_present?,
+    ].count(true) + 1
   end
 
   def joint_purchase_asked?
