@@ -3,7 +3,7 @@ require "csv"
 class BulkUpload::Lettings::Year2027::CsvParser
   include CollectionTimeHelper
 
-  FIELDS = 148
+  FIELDS = 147
   FORM_YEAR = 2027
 
   attr_reader :path
@@ -27,7 +27,7 @@ class BulkUpload::Lettings::Year2027::CsvParser
   end
 
   def cols
-    @cols ||= ("A".."ES").to_a
+    @cols ||= ("A".."ER").to_a
   end
 
   def row_parsers

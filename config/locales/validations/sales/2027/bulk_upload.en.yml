@@ -51,5 +51,3 @@ en:
           mortlen:
             invalid: "Mortgage length must be a number or the letter R"
             invalid_for_interviewed: "You indicated that you interviewed the buyer(s), but selected “Don’t know” for mortgage length. Please provide the mortgage length or update your response."
-          hholdcount:
-            fewer_than_people_with_details: "You said there were %{hholdcount} people in the household, however you have provided details for %{people_with_details}. Please confirm the correct number of household members and provide details for them."

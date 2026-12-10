@@ -65,5 +65,3 @@ en:
               other: "You cannot select this reasonable preference reason as you've also selected 'Don't know' as a reason."
           prevten:
             invalid: "You said this letting is a renewal to the same tenant in the same property in the set up section. This means where the household was immediately before this letting must be \"Fixed-term local authority general needs tenancy\", \"Fixed-term private registered provider (PRP) general needs tenancy\", \"Lifetime local authority general needs tenancy\", \"Lifetime private registered provider (PRP) general needs tenancy\", \"Extra care housing\", \"Older people's housing for tenants with low support needs\" or \"Other supported housing.\""
-          hhmemb:
-            fewer_than_people_with_details: "You said there were %{hhmemb} people in the household, however you have provided details for %{people_with_details}. Please confirm the correct number of household members and provide details for them."

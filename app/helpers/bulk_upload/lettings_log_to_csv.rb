@@ -240,7 +240,6 @@ class BulkUpload::LettingsLogToCsv
       log.supcharg,
       log.hbrentshortfall,
       log.tshortfall,
-      log.hhmemb, # 148
     ]
   end
 

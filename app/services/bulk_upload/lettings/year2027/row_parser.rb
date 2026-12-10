@@ -152,7 +152,6 @@ class BulkUpload::Lettings::Year2027::RowParser
     field_145: "What is the support charge?",
     field_146: "After the household has received any housing-related benefits, will they still need to pay for rent and charges?",
     field_147: "What do you expect the outstanding amount to be?",
-    field_148: "How many people live in the household for this letting?",
   }.freeze
 
   RENT_TYPE_BU_MAPPING = {
@@ -339,7 +338,6 @@ class BulkUpload::Lettings::Year2027::RowParser
   attribute :field_145, :decimal
   attribute :field_146, :integer
   attribute :field_147, :decimal
-  attribute :field_148, :integer
 
   validate :validate_valid_radio_option, on: :before_log
 
@@ -502,8 +500,6 @@ class BulkUpload::Lettings::Year2027::RowParser
   validate :validate_nationality, on: :after_log
   validate :validate_reasonpref_reason_values, on: :after_log
   validate :validate_prevten_value_when_renewal, on: :after_log
-
-  validate :validate_household_members_count, on: :after_log
 
   validate :validate_nulls, on: :after_log
 
@@ -783,16 +779,6 @@ private
       "tenancycode",
       log.chcharge.present? ? "chcharge" : nil,
     ].compact
-  end
-
-  def validate_household_members_count
-    return if field_148.blank? || field_148 >= people_with_details_count
-
-    errors.add(
-      :field_148,
-      I18n.t("#{ERROR_BASE_KEY}.hhmemb.fewer_than_people_with_details", hhmemb: field_148, people_with_details: people_with_details_count),
-      category: :soft_validation,
-    )
   end
 
   def validate_needs_type_present
@@ -1189,8 +1175,6 @@ private
       tenancylength: %i[field_40],
       declaration: %i[field_15],
 
-      hhmemb: %i[field_148],
-
       age1_known: %i[field_41],
       age1: %i[field_41],
       age2_known: %i[field_48],
@@ -1496,7 +1480,7 @@ private
     attributes["tshortfall_known"] = tshortfall_known
     attributes["tshortfall"] = field_147
 
-    attributes["hhmemb"] = field_148
+    attributes["hhmemb"] = hhmemb
 
     attributes["unitletas"] = field_17
     attributes["rsnvac"] = rsnvac
@@ -1815,7 +1799,7 @@ private
     field_146 == 1 ? 0 : 1
   end
 
-  def people_with_details_count
+  def hhmemb
     [
       person_2_present?,
       person_3_present?,
