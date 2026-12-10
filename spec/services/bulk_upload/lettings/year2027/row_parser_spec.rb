@@ -241,6 +241,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
             field_145: "101.11",
             field_146: "1",
             field_147: "34.56",
+            field_148: "8",
 
             field_16: "15",
             field_29: now.day.to_s,
@@ -2154,7 +2155,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
 
       context "when a soft validation is triggered that relates both to fields that are and are not routed to" do
-        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1 }) }
+        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1, field_148: "3" }) }
 
         it "adds errors to fields that are routed to" do
           parser.valid?
@@ -2194,6 +2195,59 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
         it "does not run net income soft validations validation" do
           parser.valid?
           expect(parser.errors.where(:field_47).count).to be(1)
+        end
+      end
+
+      describe "number of household members" do
+        let(:people_details) { { field_41: "42", field_48: "41", field_54: "17" } }
+
+        context "when the number of household members is fewer than the number of people with details" do
+          let(:attributes) { setup_section_params.merge(people_details).merge({ field_148: "2" }) }
+
+          it "adds the appropriate soft validation error to the household members field" do
+            parser.valid?
+            expect(parser.errors.where(:field_148, category: :soft_validation).map(&:message)).to eql([
+              "You said there were 2 people in the household, however you have provided details for 3. Please confirm the correct number of household members and provide details for them.",
+            ])
+          end
+        end
+
+        context "when the number of household members equals the number of people with details" do
+          let(:attributes) { setup_section_params.merge(people_details).merge({ field_148: "3" }) }
+
+          it "does not add an error to the household members field" do
+            parser.valid?
+            expect(parser.errors.where(:field_148)).to be_empty
+          end
+        end
+
+        context "when the number of household members is more than the number of people details can be given for but within the maximum" do
+          let(:attributes) { setup_section_params.merge(people_details).merge({ field_148: "15" }) }
+
+          it "does not add an error to the household members field" do
+            parser.valid?
+            expect(parser.errors.where(:field_148)).to be_empty
+          end
+        end
+
+        context "when the number of household members is above the maximum" do
+          let(:attributes) { setup_section_params.merge(people_details).merge({ field_148: "16" }) }
+
+          it "adds the appropriate error to the household members field" do
+            parser.valid?
+            expect(parser.errors[:field_148]).to eql(["Number of household members must be between 1 and 15."])
+          end
+        end
+
+        context "when the number of household members is not given" do
+          let(:attributes) { setup_section_params.merge(people_details) }
+
+          it "adds a not answered error rather than a soft validation error" do
+            parser.valid?
+            not_answered = I18n.t("validations.lettings.2027.bulk_upload.not_answered", question: "number of household members.")
+            expect(parser.errors.where(:field_148, category: :soft_validation)).to be_empty
+            expect(parser.errors[:field_148]).to eql([not_answered])
+          end
         end
       end
     end
@@ -2756,6 +2810,24 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
 
       it "sets value to given free text string" do
         expect(parser.log.tenancylength).to eq(2)
+      end
+    end
+
+    describe "#hhmemb" do
+      context "when the number of household members is given" do
+        let(:attributes) { { bulk_upload:, field_41: "42", field_48: "41", field_148: "12" } }
+
+        it "sets hhmemb to the given value rather than inferring it from the people with details" do
+          expect(parser.log.hhmemb).to eq(12)
+        end
+      end
+
+      context "when the number of household members is not given" do
+        let(:attributes) { { bulk_upload:, field_41: "42", field_48: "41" } }
+
+        it "does not infer hhmemb from the people with details" do
+          expect(parser.log.hhmemb).to be_nil
+        end
       end
     end
 
