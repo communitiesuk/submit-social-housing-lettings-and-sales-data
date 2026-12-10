@@ -10,6 +10,6 @@ class Form::Lettings::Pages::ReferralNomsHr < ::Form::Page
   end
 
   def routed_to?(log, _current_user)
-    log.owning_organisation&.prp? && !log.is_renewal? && log.referral_is_from_housing_register?
+    log.owning_organisation&.prp? && !log.is_renewal? && log.prp_referral_is_from_housing_register?
   end
 end

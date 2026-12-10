@@ -10,8 +10,8 @@ RSpec.describe Form::Lettings::Pages::ReferralNomsHr, type: :model do
   let(:prp?) { nil }
   let(:organisation) { instance_double(Organisation, prp?: prp?) }
   let(:is_renewal?) { nil }
-  let(:referral_is_from_housing_register?) { nil }
-  let(:log) { instance_double(LettingsLog, is_renewal?: is_renewal?, owning_organisation: organisation, referral_is_from_housing_register?: referral_is_from_housing_register?) }
+  let(:prp_referral_is_from_housing_register?) { nil }
+  let(:log) { instance_double(LettingsLog, is_renewal?: is_renewal?, owning_organisation: organisation, prp_referral_is_from_housing_register?: prp_referral_is_from_housing_register?) }
 
   before do
     allow(subsection).to receive(:form).and_return(form)
@@ -60,7 +60,7 @@ RSpec.describe Form::Lettings::Pages::ReferralNomsHr, type: :model do
       let(:is_renewal?) { false }
 
       context "and log referral is not from housing register" do
-        let(:referral_is_from_housing_register?) { false }
+        let(:prp_referral_is_from_housing_register?) { false }
 
         it "is not routed to" do
           expect(page.routed_to?(log, nil)).to be false
@@ -68,7 +68,7 @@ RSpec.describe Form::Lettings::Pages::ReferralNomsHr, type: :model do
       end
 
       context "and log referral is from housing register" do
-        let(:referral_is_from_housing_register?) { true }
+        let(:prp_referral_is_from_housing_register?) { true }
 
         it "is routed to" do
           expect(page.routed_to?(log, nil)).to be true

@@ -826,7 +826,7 @@ class LettingsLog < Log
     referral_register == 6
   end
 
-  def referral_is_from_housing_register?
+  def prp_referral_is_from_housing_register?
     referral_register == 7
   end
 
@@ -835,7 +835,15 @@ class LettingsLog < Log
   end
 
   def referral_is_directly_referred?
-    referral_is_from_housing_register? && referral_noms == 7
+    prp_referral_is_from_housing_register? && referral_noms == 7
+  end
+
+  def la_referral_is_from_housing_register?
+    referral_register == 3
+  end
+
+  def la_referral_is_from_outside_housing_register?
+    referral_register == 10
   end
 
 private
