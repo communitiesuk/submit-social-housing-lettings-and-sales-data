@@ -14,7 +14,7 @@ class Form::Lettings::Questions::NationalityAllGroup < ::Form::Question
   ANSWER_OPTIONS = {
     "826" => { "value" => "United Kingdom" },
     "12" => { "value" => "Other" },
-    "0" => { "value" => "Tenant prefers not to say" },
+    "0" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 35, 2025 => 35, 2026 => 35 }.freeze

@@ -15,7 +15,7 @@ class Form::Sales::Questions::Buyer2EthnicGroup < ::Form::Question
     "3" => { "value" => "Black, African, Caribbean or Black British" },
     "4" => { "value" => "Arab or other ethnic group" },
     "divider" => { "value" => true },
-    "17" => { "value" => "Buyer prefers not to say" },
+    "17" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 32, 2025 => 30, 2026 => 33 }.freeze

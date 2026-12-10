@@ -32,7 +32,7 @@ class Form::Sales::Questions::Buyer2WorkingSituation < ::Form::Question
         "8" => { "value" => "Unable to work because of long-term sickness or disability" },
         "9" => { "value" => "Child under 16" },
         "0" => { "value" => "Other" },
-        "10" => { "value" => "Buyer prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
       }.freeze
     else
       {
@@ -44,7 +44,7 @@ class Form::Sales::Questions::Buyer2WorkingSituation < ::Form::Question
         "8" => { "value" => "Unable to work due to long term sick or disability" },
         "5" => { "value" => "Retired" },
         "0" => { "value" => "Other" },
-        "10" => { "value" => "Buyer prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
         "7" => { "value" => "Full-time student" },
         "9" => { "value" => "Child under 16" },
       }.freeze

@@ -12,7 +12,7 @@ class Form::Lettings::Questions::Illness < ::Form::Question
     "1" => { "value" => "Yes" },
     "2" => { "value" => "No" },
     "divider" => { "value" => true },
-    "3" => { "value" => "Tenant prefers not to say" },
+    "3" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 72, 2025 => 72, 2026 => 79 }.freeze

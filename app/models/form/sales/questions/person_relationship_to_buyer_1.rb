@@ -20,7 +20,7 @@ class Form::Sales::Questions::PersonRelationshipToBuyer1 < ::Form::Question
       "P" => { "value" => "Partner" },
       "C" => { "value" => "Child" },
       "X" => { "value" => "Other" },
-      "R" => { "value" => "Person prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     }
   end
 

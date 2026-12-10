@@ -13,7 +13,7 @@ class Form::Sales::Questions::SexRegisteredAtBirth2 < ::Form::Question
     "F" => { "value" => "Female" },
     "M" => { "value" => "Male" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Buyer prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2026 => 31 }.freeze

@@ -78,7 +78,7 @@ RSpec.describe Form::Lettings::Questions::Reason, type: :model do
         "20" => { "value" => "Other" },
         "28" => { "value" => "Don’t know" },
         "divider" => { "value" => true },
-        "47" => { "value" => "Tenant prefers not to say" },
+        "47" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -119,7 +119,7 @@ RSpec.describe Form::Lettings::Questions::Reason, type: :model do
         "30" => { "value" => "Under occupation (no incentive)" },
         "18" => { "value" => "To move to accommodation with support" },
         "19" => { "value" => "To move to independent accommodation" },
-        "47" => { "value" => "Tenant prefers not to say" },
+        "47" => { "value" => "Prefers not to say" },
         "20" => { "value" => "Other" },
         "divider" => { "value" => true },
         "28" => { "value" => "Don’t know" },
@@ -165,7 +165,7 @@ RSpec.describe Form::Lettings::Questions::Reason, type: :model do
         "30" => { "value" => "Under occupation (no incentive)" },
         "18" => { "value" => "To move to accommodation with support" },
         "19" => { "value" => "To move to independent accommodation" },
-        "47" => { "value" => "Tenant prefers not to say" },
+        "47" => { "value" => "Prefers not to say" },
         "20" => { "value" => "Other" },
         "divider" => { "value" => true },
         "28" => { "value" => "Don’t know" },

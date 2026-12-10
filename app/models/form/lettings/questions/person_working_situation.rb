@@ -29,7 +29,7 @@ class Form::Lettings::Questions::PersonWorkingSituation < ::Form::Question
         },
         "0" => { "value" => "Other" },
         "divider" => { "value" => true },
-        "10" => { "value" => "Person prefers not to say" } }
+        "10" => { "value" => "Prefers not to say" } }
     else
       { "1" => { "value" => "Full-time – 30 hours or more" },
         "2" => { "value" => "Part-time – Less than 30 hours" },
@@ -49,7 +49,7 @@ class Form::Lettings::Questions::PersonWorkingSituation < ::Form::Question
         },
         "0" => { "value" => "Other" },
         "divider" => { "value" => true },
-        "10" => { "value" => "Person prefers not to say" } }
+        "10" => { "value" => "Prefers not to say" } }
     end
   end
 

@@ -54,7 +54,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Lead tenant prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -84,7 +84,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -114,7 +114,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -144,7 +144,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -174,7 +174,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -204,7 +204,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -234,7 +234,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end
@@ -264,7 +264,7 @@ RSpec.describe Form::Lettings::Questions::GenderSameAsSex, type: :model do
         "1" => { "value" => "Yes" },
         "2" => { "value" => "No, enter gender identity" },
         "divider" => { "value" => true },
-        "3" => { "value" => "Person prefers not to say" },
+        "3" => { "value" => "Prefers not to say" },
       })
     end
   end

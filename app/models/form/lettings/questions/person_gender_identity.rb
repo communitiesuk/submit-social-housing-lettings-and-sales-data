@@ -14,7 +14,7 @@ class Form::Lettings::Questions::PersonGenderIdentity < ::Form::Question
     "M" => { "value" => "Male" },
     "X" => { "value" => "Non-binary" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Person prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   def question_number

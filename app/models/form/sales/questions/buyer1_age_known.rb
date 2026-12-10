@@ -28,7 +28,7 @@ class Form::Sales::Questions::Buyer1AgeKnown < ::Form::Question
   ANSWER_OPTIONS = {
     "0" => { "value" => "Yes" },
     "1" => { "value" => "No" },
-    "2" => { "value" => "Buyer prefers not to say" },
+    "2" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 22, 2025 => 20, 2026 => 21 }.freeze

@@ -24,7 +24,7 @@ RSpec.describe Form::Lettings::Questions::PersonRelationship, type: :model do
   it "has the correct answer_options" do
     expect(question.answer_options).to eq("C" => { "value" => "Child" },
                                           "P" => { "value" => "Partner" },
-                                          "R" => { "value" => "Person prefers not to say" },
+                                          "R" => { "value" => "Prefers not to say" },
                                           "X" => { "value" => "Other" },
                                           "divider" => { "value" => true })
   end

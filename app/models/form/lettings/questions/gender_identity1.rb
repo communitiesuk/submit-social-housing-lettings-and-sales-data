@@ -13,7 +13,7 @@ class Form::Lettings::Questions::GenderIdentity1 < ::Form::Question
     "M" => { "value" => "Male" },
     "X" => { "value" => "Non-binary" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Tenant prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 32, 2025 => 32 }.freeze

@@ -12,7 +12,7 @@ class Form::Lettings::Questions::PregOcc < ::Form::Question
     "1" => { "value" => "Yes" },
     "2" => { "value" => "No" },
     "divider" => { "value" => true },
-    "3" => { "value" => "Tenant prefers not to say" },
+    "3" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 68, 2025 => 68, 2026 => 75 }.freeze

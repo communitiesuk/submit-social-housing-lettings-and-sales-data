@@ -37,7 +37,7 @@ RSpec.describe Form::Lettings::Questions::GenderIdentity1, type: :model do
       "M" => { "value" => "Male" },
       "X" => { "value" => "Non-binary" },
       "divider" => { "value" => true },
-      "R" => { "value" => "Tenant prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 end
