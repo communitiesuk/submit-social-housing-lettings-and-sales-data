@@ -46,7 +46,6 @@ RSpec.describe Form::Lettings::Pages::LeadTenantGenderSameAsSex, type: :model do
     end
 
     context "when the lead tenant is under 18" do
-      let(:age1_known) { 0 }
       let(:age1) { 16 }
 
       it "is routed to" do
@@ -55,9 +54,6 @@ RSpec.describe Form::Lettings::Pages::LeadTenantGenderSameAsSex, type: :model do
     end
 
     context "when the lead tenant is 18 or over" do
-      let(:age1_known) { 0 }
-      let(:age1) { 30 }
-
       it "is routed to" do
         expect(page.routed_to?(log, nil)).to be true
       end

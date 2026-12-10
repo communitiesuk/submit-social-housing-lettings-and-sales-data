@@ -253,6 +253,7 @@ RSpec.describe Csv::SalesLogCsvService do
           age4_known: 1,
           sexrab4: "R",
           gender_same_as_sex4: 2,
+          gender_description4: "Genderfluid",
           sex4: "X",
           relat4: "X",
           details_known_5: 2,
@@ -371,6 +372,7 @@ RSpec.describe Csv::SalesLogCsvService do
                     age4_known: 1,
                     sexrab4: "R",
                     gender_same_as_sex4: 2,
+                    gender_description4: "Genderfluid",
                     sex4: "X",
                     relat4: "X",
                     details_known_5: 2)
@@ -472,6 +474,7 @@ RSpec.describe Csv::SalesLogCsvService do
                     age4_known: 1,
                     sexrab4: "R",
                     gender_same_as_sex4: 2,
+                    gender_description4: "Genderfluid",
                     sex4: "X",
                     relat4: "X",
                     details_known_5: 2)

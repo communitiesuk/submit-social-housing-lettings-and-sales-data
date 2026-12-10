@@ -35,10 +35,10 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
       end
     end
 
-    context "with start_year >= 2027", metadata: { year: 27 } do
+    context "with start year >= 2027", metadata: { year: 27 } do
       let(:start_year_2027_or_later?) { true }
 
-      it "has correct depends on" do
+      it "has correct depends_on" do
         expect(page.depends_on).to eq(
           [
             {
@@ -174,12 +174,17 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
       context "when the person's age changes to under 18 after gender has been answered" do
         before do
           log.gender_same_as_sex2 = 2
+          log.gender_description2 = "Some gender identity"
           log.age2 = 10
           log.valid?
         end
 
         it "clears gender_same_as_sex" do
           expect(log.gender_same_as_sex2).to be_nil
+        end
+
+        it "clears gender_description" do
+          expect(log.gender_description2).to be_nil
         end
       end
     end
