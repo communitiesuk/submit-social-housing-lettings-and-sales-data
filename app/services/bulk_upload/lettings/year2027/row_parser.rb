@@ -162,6 +162,7 @@ class BulkUpload::Lettings::Year2027::RowParser
     5 => 4,
     6 => 5,
     7 => 6,
+    8 => 7,
   }.freeze
 
   ERROR_BASE_KEY = "validations.lettings.2027.bulk_upload".freeze
@@ -347,7 +348,7 @@ class BulkUpload::Lettings::Year2027::RowParser
               category: :setup,
             },
             inclusion: {
-              in: (1..7).to_a,
+              in: (1..8).to_a,
               message: I18n.t("#{ERROR_BASE_KEY}.invalid_option", question: "rent type."),
               unless: -> { field_11.blank? },
               category: :setup,

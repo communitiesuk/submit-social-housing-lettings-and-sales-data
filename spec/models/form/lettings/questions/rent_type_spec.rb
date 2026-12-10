@@ -12,7 +12,7 @@ RSpec.describe Form::Lettings::Questions::RentType, type: :model do
   before do
     allow(page).to receive(:subsection).and_return(subsection)
     allow(subsection).to receive(:form).and_return(form)
-    allow(form).to receive(:start_year_2025_or_later?).and_return(false)
+    allow(form).to receive_messages(start_year_2025_or_later?: false, start_year_2027_or_later?: false)
   end
 
   it "has correct page" do
@@ -33,6 +33,29 @@ RSpec.describe Form::Lettings::Questions::RentType, type: :model do
 
   it "is not marked as derived" do
     expect(question.derived?(nil)).to be false
+  end
+
+  context "when 2027" do
+    before do
+      allow(form).to receive(:start_year_2027_or_later?).and_return(true)
+    end
+
+    it "has the correct answer options" do
+      expect(question.answer_options).to eq({
+        "0" => { "value" => "Social Rent" },
+        "1" => { "value" => "Affordable Rent" },
+        "2" => { "value" => "London Affordable Rent" },
+        "3" => { "value" => "Rent to Buy" },
+        "4" => { "value" => "London Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+        "7" => { "value" => "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+        "5" => { "value" => "Other intermediate rent product" },
+        "6" => { "value" => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels" },
+      })
+    end
+
+    it "shows Key Worker Living Rent directly after London Living Rent" do
+      expect(question.answer_options.keys).to eq(%w[0 1 2 3 4 7 5 6])
+    end
   end
 
   context "when 2025" do

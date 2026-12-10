@@ -19,7 +19,7 @@ class Form::Lettings::Questions::RentType < ::Form::Question
     "5" => { "value" => "Other intermediate rent product" },
   }.freeze
 
-  ANSWER_OPTIONS_2025 = {
+  ANSWER_OPTIONS_2025_OR_LATER = {
     "0" => { "value" => "Social Rent" },
     "1" => { "value" => "Affordable Rent" },
     "2" => { "value" => "London Affordable Rent" },
@@ -29,9 +29,26 @@ class Form::Lettings::Questions::RentType < ::Form::Question
     "6" => { "value" => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels" },
   }.freeze
 
-  QUESTION_NUMBER_FROM_YEAR = { 2024 => 8, 2025 => 8, 2026 => 8 }.freeze
+  ANSWER_OPTIONS_2027_OR_LATER = {
+    "0" => { "value" => "Social Rent" },
+    "1" => { "value" => "Affordable Rent" },
+    "2" => { "value" => "London Affordable Rent" },
+    "3" => { "value" => "Rent to Buy" },
+    "4" => { "value" => "London Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+    "7" => { "value" => "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" },
+    "5" => { "value" => "Other intermediate rent product" },
+    "6" => { "value" => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels" },
+  }.freeze
+
+  QUESTION_NUMBER_FROM_YEAR = { 2024 => 8, 2025 => 8, 2026 => 8, 2027 => 8 }.freeze
 
   def answer_options
-    form.start_year_2025_or_later? ? ANSWER_OPTIONS_2025 : ANSWER_OPTIONS
+    if form.start_year_2027_or_later?
+      ANSWER_OPTIONS_2027_OR_LATER
+    elsif form.start_year_2025_or_later?
+      ANSWER_OPTIONS_2025_OR_LATER
+    else
+      ANSWER_OPTIONS
+    end
   end
 end

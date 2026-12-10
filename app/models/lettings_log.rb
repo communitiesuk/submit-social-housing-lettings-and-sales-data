@@ -200,6 +200,7 @@ class LettingsLog < Log
     london_living_rent: 4,
     other_intermediate_rent_product: 5,
     specified_accommodation: 6,
+    key_worker_living_rent: 7,
   }.freeze
 
   def form
@@ -511,12 +512,6 @@ class LettingsLog < Log
   def is_not_homeless?
     # 1: No
     homeless == 1
-  end
-
-  def is_london_rent?
-    # 2: London Affordable Rent
-    # 4: London Living Rent
-    [2, 4].include?(rent_type)
   end
 
   def previous_tenancy_was_foster_care?
