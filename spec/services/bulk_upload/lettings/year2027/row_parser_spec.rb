@@ -488,9 +488,18 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
           context "and the person's age is not known" do
             let(:attributes) { valid_attributes.merge(field_48: "R", field_51: "2", field_52: "identity") }
 
-            it "saves the gender answers" do
-              expect(parser.log.gender_same_as_sex2).to eq(2)
-              expect(parser.log.gender_description2).to eq("identity")
+            it "is valid" do
+              expect(parser).to be_valid
+            end
+
+            it "does not add errors to the gender fields" do
+              expect(parser.errors[:field_51]).to be_empty
+              expect(parser.errors[:field_52]).to be_empty
+            end
+
+            it "does not save the gender answers" do
+              expect(parser.log.gender_same_as_sex2).to be_nil
+              expect(parser.log.gender_description2).to be_nil
             end
           end
         end

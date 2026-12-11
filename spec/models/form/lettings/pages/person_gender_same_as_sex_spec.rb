@@ -48,7 +48,6 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
                 "operand" => 18,
               },
             },
-            { "details_known_2" => 0, "age2" => nil },
           ],
         )
       end
@@ -87,7 +86,6 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
                 "operand" => 18,
               },
             },
-            { "details_known_3" => 0, "age3" => nil },
           ],
         )
       end
@@ -158,8 +156,8 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
         let(:age2_known) { 1 }
         let(:age2) { nil }
 
-        it "is routed to" do
-          expect(page.routed_to?(log, nil)).to be true
+        it "is not routed to" do
+          expect(page.routed_to?(log, nil)).to be false
         end
       end
 
@@ -176,6 +174,24 @@ RSpec.describe Form::Lettings::Pages::PersonGenderSameAsSex, type: :model do
           log.gender_same_as_sex2 = 2
           log.gender_description2 = "Some gender identity"
           log.age2 = 10
+          log.valid?
+        end
+
+        it "clears gender_same_as_sex" do
+          expect(log.gender_same_as_sex2).to be_nil
+        end
+
+        it "clears gender_description" do
+          expect(log.gender_description2).to be_nil
+        end
+      end
+
+      context "when the person's age changes to unknown after gender has been answered" do
+        before do
+          log.gender_same_as_sex2 = 2
+          log.gender_description2 = "Some gender identity"
+          log.age2_known = 1
+          log.age2 = nil
           log.valid?
         end
 

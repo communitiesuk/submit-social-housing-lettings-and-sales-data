@@ -22,7 +22,6 @@ class Form::Lettings::Pages::PersonGenderSameAsSex < ::Form::Page
             "operand" => 18,
           },
         },
-        { "details_known_#{@person_index}" => 0, "age#{@person_index}" => nil },
       ]
     else
       [{ "details_known_#{@person_index}" => 0 }]

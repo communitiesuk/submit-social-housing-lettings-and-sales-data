@@ -254,13 +254,13 @@ private
     end
   end
 
-  # From 2027, gender_same_as_sex is not asked for household members (other than the lead tenant) known to be under 18.
+  # From 2027, gender_same_as_sex is not asked for household members (other than the lead tenant) who are under 18 or whose age is unknown.
   def gender_same_as_sex_not_asked?(person_number)
     return false unless form.start_year_2027_or_later?
     return false if person_number == 1
 
     age = public_send("age#{person_number}")
-    age.present? && age < 18
+    age.nil? || age < 18
   end
 
   def details_known_or_lead_tenant?(tenant_number)

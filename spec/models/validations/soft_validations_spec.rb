@@ -554,6 +554,18 @@ RSpec.describe Validations::SoftValidations do
         end
       end
 
+      context "when all tenants are male and a household member whose age is not known is not asked gender same as sex" do
+        before do
+          record.age2_known = 1
+          record.age2 = nil
+          record.sexrab2 = "M"
+        end
+
+        it "shows the interruption screen" do
+          expect(record.no_household_member_likely_to_be_pregnant?).to be true
+        end
+      end
+
       context "when a female household member under 18 who is not asked gender same as sex is 13 or over" do
         before do
           record.age2 = 15
