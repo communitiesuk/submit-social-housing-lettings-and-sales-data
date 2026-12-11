@@ -453,6 +453,57 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
           end
         end
 
+        context "when gender identity is given for a household member who is not the lead tenant" do
+          before do
+            parser.valid?
+          end
+
+          context "and the person is under 18" do
+            let(:attributes) { valid_attributes.merge(field_48: "17", field_51: "2", field_52: "identity") }
+
+            it "is valid" do
+              expect(parser).to be_valid
+            end
+
+            it "does not add errors to the gender fields" do
+              expect(parser.errors[:field_51]).to be_empty
+              expect(parser.errors[:field_52]).to be_empty
+            end
+
+            it "does not save the gender answers" do
+              expect(parser.log.gender_same_as_sex2).to be_nil
+              expect(parser.log.gender_description2).to be_nil
+            end
+          end
+
+          context "and the person is 18" do
+            let(:attributes) { valid_attributes.merge(field_48: "18", field_51: "2", field_52: "identity") }
+
+            it "saves the gender answers" do
+              expect(parser.log.gender_same_as_sex2).to eq(2)
+              expect(parser.log.gender_description2).to eq("identity")
+            end
+          end
+
+          context "and the person's age is not known" do
+            let(:attributes) { valid_attributes.merge(field_48: "R", field_51: "2", field_52: "identity") }
+
+            it "is valid" do
+              expect(parser).to be_valid
+            end
+
+            it "does not add errors to the gender fields" do
+              expect(parser.errors[:field_51]).to be_empty
+              expect(parser.errors[:field_52]).to be_empty
+            end
+
+            it "does not save the gender answers" do
+              expect(parser.log.gender_same_as_sex2).to be_nil
+              expect(parser.log.gender_description2).to be_nil
+            end
+          end
+        end
+
         context "when valid row with valid decimal (integer) field_11" do
           before do
             allow(FeatureToggle).to receive(:bulk_upload_duplicate_log_check_enabled?).and_return(true)
@@ -2154,7 +2205,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
 
       context "when a soft validation is triggered that relates both to fields that are and are not routed to" do
-        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1 }) }
+        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_48: "30", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1 }) }
 
         it "adds errors to fields that are routed to" do
           parser.valid?

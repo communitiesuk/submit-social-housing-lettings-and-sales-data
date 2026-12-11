@@ -351,12 +351,13 @@ class Log < ApplicationRecord
 
   def clear_gender_description_unless_gender_not_same_as_sex!
     # gender_description is always routed to (even when hidden on the page), so default submit will set it as ""
-    # This method ensures gender_description is cleared if gender is the same as sex
+    # This method ensures gender_description is cleared unless gender is answered as not the same as sex
+    # This includes when gender_same_as_sex is blank, e.g. because it was cleared after the gender page stopped being routed to
     # This also has the benefit of clearing a mistakenly input gender_description in bulk upload if gender is the same as sex
     max_person = lettings? ? 8 : 6
     (1..max_person).each do |person_index|
       gender_same_as_sex = public_send("gender_same_as_sex#{person_index}")
-      if gender_same_as_sex.present? && gender_same_as_sex != 2
+      if gender_same_as_sex != 2
         self["gender_description#{person_index}"] = nil
       end
     end
