@@ -2205,7 +2205,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
 
       context "when a soft validation is triggered that relates both to fields that are and are not routed to" do
-        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1 }) }
+        let(:attributes) { setup_section_params.merge({ field_93: "1", field_42: "M", field_48: "30", field_50: "M", field_56: "M", field_43: 1, field_51: 1, field_57: 1 }) }
 
         it "adds errors to fields that are routed to" do
           parser.valid?
