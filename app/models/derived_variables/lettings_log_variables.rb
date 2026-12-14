@@ -9,6 +9,7 @@ module DerivedVariables::LettingsLogVariables
     4 => 3, # "London Living Rent"  => "Intermediate Rent"
     5 => 3, # "Other intermediate rent product"  => "Intermediate Rent"
     6 => 4, # "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"  => "Specified accommodation"
+    7 => 3, # "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance"  => "Intermediate Rent"
   }.freeze
 
   UNITLETAS_MAPPING = {
@@ -19,6 +20,7 @@ module DerivedVariables::LettingsLogVariables
     4 => 7, # "London Living Rent"  => "London Living Rent basis"
     5 => 8, # "Other intermediate rent product"  => "Another Intermediate Rent basis"
     6 => 9, # "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"  => "Specified accommodation - exempt accommodation, managed properties, refuges and local authority hostels"
+    7 => 10, # "Key Worker Living Rent - Specific type of intermediate rented housing available in London, in line with GLA guidance" => "Key Worker Living Rent basis - Specific type of intermediate rented housing available in London, in line with GLA guidance"
   }.freeze
 
   RENTTYPE_DETAIL_MAPPING = {
@@ -29,6 +31,14 @@ module DerivedVariables::LettingsLogVariables
     4 => 5,
     5 => 6,
     6 => 7,
+    7 => 8,
+  }.freeze
+
+  IRPRODUCT_MAPPING = {
+    3 => 1, # "Rent to Buy" => "Rent to Buy"
+    4 => 2, # "London Living Rent" => "London Living Rent"
+    5 => 3, # "Other intermediate rent product" => "Other intermediate rent product"
+    7 => 4, # "Key Worker Living Rent" => "Key Worker Living Rent"
   }.freeze
 
   def set_derived_fields!
@@ -41,7 +51,7 @@ module DerivedVariables::LettingsLogVariables
     self.renttype = RENT_TYPE_MAPPING[rent_type]
     self.lettype = get_lettype
     self.lar = get_lar
-    self.irproduct = get_irproduct
+    self.irproduct = IRPRODUCT_MAPPING[rent_type]
     self.totchild = get_totchild
     self.totelder = get_totelder
     self.totadult = get_totadult
@@ -460,13 +470,6 @@ private
     return 1 if rent_type == 2
 
     2 if rent_type == 1
-  end
-
-  def get_irproduct
-    return 1 if rent_type == 3
-    return 2 if rent_type == 4
-
-    3 if rent_type == 5
   end
 
   def set_checkbox_values!

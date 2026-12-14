@@ -187,6 +187,7 @@ module Csv
       1 => "Rent to Buy",
       2 => "London Living Rent",
       3 => "Other intermediate rent product",
+      4 => "Key Worker Living Rent",
     }.freeze
 
     LAR_LABELS = {
