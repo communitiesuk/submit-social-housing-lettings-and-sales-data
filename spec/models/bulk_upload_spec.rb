@@ -63,6 +63,18 @@ RSpec.describe BulkUpload, type: :model do
         end
       end
     end
+
+    context "when 2027 or later", metadata: { year: 27 } do
+      let(:startdate) { collection_start_date_for_year(2027) }
+
+      context "with a lettings log bulk upload" do
+        let(:log) { build(:lettings_log, startdate:, bulk_upload:) }
+
+        it "includes the london rent value check to be set as confirmed" do
+          expect(bulk_upload.fields_to_confirm(log)).to include("london_rent_value_check")
+        end
+      end
+    end
   end
 
   describe "year_combo" do

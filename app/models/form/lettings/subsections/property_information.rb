@@ -13,6 +13,7 @@ class Form::Lettings::Subsections::PropertyInformation < ::Form::Subsection
       Form::Lettings::Pages::AddressFallback.new(nil, nil, self),
       (Form::Lettings::Pages::LocationPostcodeValueCheck.new(nil, nil, self) if form.start_year_2026_or_later?),
       Form::Lettings::Pages::PropertyLocalAuthority.new(nil, nil, self),
+      (Form::Lettings::Pages::LondonRentValueCheck.new(nil, nil, self) if form.start_year_2027_or_later?),
       Form::Lettings::Pages::RentValueCheck.new("local_authority_rent_value_check", nil, self),
       (first_let_questions unless form.start_year_2025_or_later?),
       Form::Lettings::Pages::PropertyUnitType.new(nil, nil, self),

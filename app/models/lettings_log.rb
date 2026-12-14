@@ -513,10 +513,20 @@ class LettingsLog < Log
     homeless == 1
   end
 
-  def is_london_rent?
+  def london_property?
+    SalesLog::LONDON_BOROUGHS.include?(la)
+  end
+
+  def is_current_let_london_rent?
     # 2: London Affordable Rent
     # 4: London Living Rent
     [2, 4].include?(rent_type)
+  end
+
+  def is_previous_let_london_rent?
+    # 5: London Affordable Rent basis
+    # 7: London Living Rent basis
+    [5, 7].include?(unitletas)
   end
 
   def previous_tenancy_was_foster_care?
