@@ -24,4 +24,27 @@ RSpec.shared_examples "shared examples for derived fields" do |log_type|
                                         .and change(log, :uprn_confirmed).from(0).to(nil)
     end
   end
+
+  describe "clearing gender_description" do
+    let(:date_attribute) { log_type == :lettings_log ? :startdate : :saledate }
+    let(:log) { FactoryBot.build(log_type, date_attribute => Time.zone.local(2026, 5, 1)) }
+
+    it "clears an empty gender_description when gender_same_as_sex is blank" do
+      log.assign_attributes(gender_same_as_sex1: nil, gender_description1: "")
+
+      expect { log.set_derived_fields! }.to change(log, :gender_description1).from("").to(nil)
+    end
+
+    it "clears gender_description when gender is the same as sex" do
+      log.assign_attributes(gender_same_as_sex1: 1, gender_description1: "Non-binary")
+
+      expect { log.set_derived_fields! }.to change(log, :gender_description1).to(nil)
+    end
+
+    it "keeps gender_description when gender is not the same as sex" do
+      log.assign_attributes(gender_same_as_sex1: 2, gender_description1: "Non-binary")
+
+      expect { log.set_derived_fields! }.not_to change(log, :gender_description1)
+    end
+  end
 end

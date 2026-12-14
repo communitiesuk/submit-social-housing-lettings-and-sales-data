@@ -254,7 +254,6 @@ private
     end
   end
 
-  # From 2027, gender_same_as_sex is not asked for household members (other than the lead tenant) who are under 18 or whose age is unknown.
   def gender_same_as_sex_not_asked?(person_number)
     return false unless form.start_year_2027_or_later?
     return false if person_number == 1
@@ -293,13 +292,16 @@ private
     end
   end
 
+  def use_sexrab_for_pregnancy_validation?(person_number)
+    gender_same_as_sex = public_send("gender_same_as_sex#{person_number}")
+    gender_same_as_sex == 1 || gender_same_as_sex_not_asked?(person_number)
+  end
+
   def person_is_male(person_number)
     if form.start_year_2026_or_later?
       sexrab = public_send("sexrab#{person_number}")
-      gender_same_as_sex = public_send("gender_same_as_sex#{person_number}")
 
-      # people who are not asked gender_same_as_sex are classed based on their sex registered at birth only
-      sexrab == "M" && (gender_same_as_sex == 1 || gender_same_as_sex_not_asked?(person_number))
+      sexrab == "M" && use_sexrab_for_pregnancy_validation?(person_number)
     else
       public_send("sex#{person_number}") == "M"
     end

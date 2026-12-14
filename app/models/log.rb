@@ -357,7 +357,7 @@ class Log < ApplicationRecord
     max_person = lettings? ? 8 : 6
     (1..max_person).each do |person_index|
       gender_same_as_sex = public_send("gender_same_as_sex#{person_index}")
-      if gender_same_as_sex != 2
+      unless gender_same_as_sex == 2
         self["gender_description#{person_index}"] = nil
       end
     end
