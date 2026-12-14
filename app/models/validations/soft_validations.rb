@@ -226,6 +226,13 @@ module Validations::SoftValidations
     location&.postcode
   end
 
+  def london_rent_in_non_london_property?
+    return false unless form.start_year_2027_or_later?
+    return false if la.blank?
+
+    (is_current_let_london_rent? || is_previous_let_london_rent?) && !london_property?
+  end
+
 private
 
   def all_tenants_age_and_gender_information_completed?

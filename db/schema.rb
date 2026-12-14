@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -285,6 +285,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_120000) do
     t.integer "lettype"
     t.bigint "location_id"
     t.integer "location_postcode_value_check"
+    t.integer "london_rent_value_check"
     t.integer "major_repairs_date_value_check"
     t.integer "majorrepairs"
     t.bigint "managing_organisation_id"
