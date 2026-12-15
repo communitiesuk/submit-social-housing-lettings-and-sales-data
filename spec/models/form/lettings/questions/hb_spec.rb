@@ -39,7 +39,7 @@ RSpec.describe Form::Lettings::Questions::Hb, type: :model do
       "9" => { "value" => "Neither" },
       "divider" => { "value" => true },
       "3" => { "value" => "Don’t know" },
-      "10" => { "value" => "Tenant prefers not to say" },
+      "10" => { "value" => "Prefers not to say" },
 
     })
   end

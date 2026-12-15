@@ -13,7 +13,7 @@ class Form::Sales::Questions::PersonSexRegisteredAtBirth < ::Form::Question
     "F" => { "value" => "Female" },
     "M" => { "value" => "Male" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Person prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   BASE_QUESTION_NUMBERS = { 2024 => 32, 2025 => 31, 2026 => 31 }.freeze

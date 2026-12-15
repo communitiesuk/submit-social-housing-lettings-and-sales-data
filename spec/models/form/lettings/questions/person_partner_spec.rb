@@ -38,7 +38,7 @@ RSpec.describe Form::Lettings::Questions::PersonPartner, type: :model do
   it "has the correct answer_options" do
     expect(question.answer_options).to eq("P" => { "value" => "Yes" },
                                           "X" => { "value" => "No" },
-                                          "R" => { "value" => "Tenant prefers not to say" })
+                                          "R" => { "value" => "Prefers not to say" })
   end
 
   it "has correct conditional for" do

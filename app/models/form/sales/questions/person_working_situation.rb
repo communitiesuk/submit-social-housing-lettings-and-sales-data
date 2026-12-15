@@ -35,7 +35,7 @@ class Form::Sales::Questions::PersonWorkingSituation < ::Form::Question
           ],
         },
         "0" => { "value" => "Other" },
-        "10" => { "value" => "Person prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
       }
     else
       {
@@ -47,7 +47,7 @@ class Form::Sales::Questions::PersonWorkingSituation < ::Form::Question
         "8" => { "value" => "Unable to work due to long term sick or disability" },
         "5" => { "value" => "Retired" },
         "0" => { "value" => "Other" },
-        "10" => { "value" => "Person prefers not to say" },
+        "10" => { "value" => "Prefers not to say" },
         "7" => { "value" => "Full-time student" },
         "9" => {
           "value" => "Child under 16",

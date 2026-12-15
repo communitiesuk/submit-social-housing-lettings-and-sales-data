@@ -13,7 +13,7 @@ class Form::Sales::Questions::NationalityAllGroup < ::Form::Question
   ANSWER_OPTIONS = {
     "826" => { "value" => "United Kingdom" },
     "12" => { "value" => "Other" },
-    "0" => { "value" => "Buyer prefers not to say" },
+    "0" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR_AND_BUYER_INDEX = {

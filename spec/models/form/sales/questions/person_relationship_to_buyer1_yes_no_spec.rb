@@ -28,7 +28,7 @@ RSpec.describe Form::Sales::Questions::PersonRelationshipToBuyer1YesNo, type: :m
     expect(question.answer_options).to eq({
       "P" => { "value" => "Yes" },
       "X" => { "value" => "No" },
-      "R" => { "value" => "Person prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

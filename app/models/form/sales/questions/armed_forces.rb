@@ -10,7 +10,7 @@ class Form::Sales::Questions::ArmedForces < ::Form::Question
   ANSWER_OPTIONS = {
     "1" => { "value" => "Yes" },
     "7" => { "value" => "No" },
-    "3" => { "value" => "Buyer prefers not to say" },
+    "3" => { "value" => "Prefers not to say" },
     "divider" => { "value" => true },
     "8" => { "value" => "Don’t know" },
   }.freeze

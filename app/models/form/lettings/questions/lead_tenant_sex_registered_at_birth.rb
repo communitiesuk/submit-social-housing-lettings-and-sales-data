@@ -12,7 +12,7 @@ class Form::Lettings::Questions::LeadTenantSexRegisteredAtBirth < ::Form::Questi
     "F" => { "value" => "Female" },
     "M" => { "value" => "Male" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Lead tenant prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2026 => 31 }.freeze

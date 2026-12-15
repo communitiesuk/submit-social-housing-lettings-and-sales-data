@@ -20,7 +20,7 @@ class Form::Lettings::Questions::ReasonRenewal < ::Form::Question
       "52" => { "value" => "End of social or private sector tenancy - evicted due to rent arrears" },
       "53" => { "value" => "End of social or private sector tenancy - evicted for any other reason" },
       "20" => { "value" => "Other" },
-      "47" => { "value" => "Tenant prefers not to say" },
+      "47" => { "value" => "Prefers not to say" },
       "divider" => { "value" => true },
       "28" => { "value" => "Don’t know" },
     }.freeze

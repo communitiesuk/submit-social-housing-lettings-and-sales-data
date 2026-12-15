@@ -15,7 +15,7 @@ class Form::Lettings::Questions::GenderSameAsSex < ::Form::Question
       "1" => { "value" => "Yes" },
       "2" => { "value" => "No, enter gender identity" },
       "divider" => { "value" => true },
-      "3" => { "value" => "#{@person_index == 1 ? 'Lead tenant' : 'Person'} prefers not to say" },
+      "3" => { "value" => "Prefers not to say" },
     }.freeze
   end
 

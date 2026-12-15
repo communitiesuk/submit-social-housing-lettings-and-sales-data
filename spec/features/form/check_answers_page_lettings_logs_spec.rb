@@ -70,7 +70,7 @@ RSpec.describe "Lettings Log Check Answers Page" do
       fill_in_radio_question(id, "illness", "2", "health-conditions")
       visit("/lettings-logs/#{id}/#{subsection}/check-answers")
       expect(page).to have_content("No")
-      expect(page).to have_content("Person prefers not to say")
+      expect(page).to have_content("Prefers not to say")
     end
 
     it "has an answer link with the check_answers_new_answer referrer for questions missing an answer" do

@@ -27,7 +27,7 @@ RSpec.describe Form::Sales::Questions::ArmedForcesSpouse, type: :model do
     expect(question.answer_options).to eq({
       "4" => { "value" => "Yes" },
       "5" => { "value" => "No" },
-      "6" => { "value" => "Buyer prefers not to say" },
+      "6" => { "value" => "Prefers not to say" },
       "divider" => { "value" => true },
       "7" => { "value" => "Don’t know" },
     })

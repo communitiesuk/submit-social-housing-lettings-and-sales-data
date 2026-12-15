@@ -35,7 +35,7 @@ RSpec.describe Form::Sales::Questions::SexRegisteredAtBirth1, type: :model do
       "F" => { "value" => "Female" },
       "M" => { "value" => "Male" },
       "divider" => { "value" => true },
-      "R" => { "value" => "Buyer prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

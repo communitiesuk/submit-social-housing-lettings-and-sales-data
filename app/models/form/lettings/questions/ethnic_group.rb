@@ -15,7 +15,7 @@ class Form::Lettings::Questions::EthnicGroup < ::Form::Question
     "3" => { "value" => "Black, African, Caribbean or Black British" },
     "4" => { "value" => "Arab or other ethnic group" },
     "divider" => { "value" => true },
-    "17" => { "value" => "Tenant prefers not to say" },
+    "17" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 33, 2025 => 33, 2026 => 33 }.freeze

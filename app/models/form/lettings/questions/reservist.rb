@@ -12,7 +12,7 @@ class Form::Lettings::Questions::Reservist < ::Form::Question
     "1" => { "value" => "Yes" },
     "2" => { "value" => "No" },
     "divider" => { "value" => true },
-    "3" => { "value" => "Person prefers not to say" },
+    "3" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 67, 2025 => 67, 2026 => 74 }.freeze

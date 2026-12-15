@@ -35,7 +35,7 @@ RSpec.describe Form::Lettings::Questions::LeadTenantSexRegisteredAtBirth, type: 
       "F" => { "value" => "Female" },
       "M" => { "value" => "Male" },
       "divider" => { "value" => true },
-      "R" => { "value" => "Lead tenant prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

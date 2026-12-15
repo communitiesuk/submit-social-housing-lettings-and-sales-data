@@ -16,6 +16,9 @@ class Form::Sales::Questions::Buyer2AgeKnown < ::Form::Question
         {
           "age2_known" => 1,
         },
+        {
+          "age2_known" => 2,
+        },
       ],
     }
     @check_answers_card_number = 2
@@ -25,6 +28,7 @@ class Form::Sales::Questions::Buyer2AgeKnown < ::Form::Question
   ANSWER_OPTIONS = {
     "0" => { "value" => "Yes" },
     "1" => { "value" => "No" },
+    "2" => { "value" => "Prefers not to say" },
   }.freeze
 
   QUESTION_NUMBER_FROM_YEAR = { 2024 => 30, 2025 => 28, 2026 => 30 }.freeze

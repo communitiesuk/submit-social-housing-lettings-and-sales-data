@@ -19,7 +19,7 @@ class Form::Sales::Questions::PersonGenderIdentity < ::Form::Question
     "F" => { "value" => "Female" },
     "M" => { "value" => "Male" },
     "X" => { "value" => "Non-binary" },
-    "R" => { "value" => "Person prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   BASE_QUESTION_NUMBERS = { 2024 => 32, 2025 => 30 }.freeze

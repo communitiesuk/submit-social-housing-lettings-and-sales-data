@@ -32,7 +32,7 @@ RSpec.describe Form::Sales::Questions::PersonSexRegisteredAtBirth, type: :model 
       "F" => { "value" => "Female" },
       "M" => { "value" => "Male" },
       "divider" => { "value" => true },
-      "R" => { "value" => "Person prefers not to say" },
+      "R" => { "value" => "Prefers not to say" },
     })
   end
 

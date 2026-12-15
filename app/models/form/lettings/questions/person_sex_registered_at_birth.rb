@@ -12,7 +12,7 @@ class Form::Lettings::Questions::PersonSexRegisteredAtBirth < ::Form::Question
     "F" => { "value" => "Female" },
     "M" => { "value" => "Male" },
     "divider" => { "value" => true },
-    "R" => { "value" => "Person prefers not to say" },
+    "R" => { "value" => "Prefers not to say" },
   }.freeze
 
   def question_number

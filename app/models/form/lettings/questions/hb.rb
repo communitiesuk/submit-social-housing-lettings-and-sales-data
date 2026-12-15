@@ -12,7 +12,7 @@ class Form::Lettings::Questions::Hb < ::Form::Question
     "1" => { "value" => "Housing benefit" },
     "6" => { "value" => "Universal Credit housing element" },
     "9" => { "value" => "Neither" },
-    "10" => { "value" => "Tenant prefers not to say" },
+    "10" => { "value" => "Prefers not to say" },
     "divider" => { "value" => true },
     "3" => { "value" => "Don’t know" },
   }.freeze
