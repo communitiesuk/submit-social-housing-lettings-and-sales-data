@@ -450,6 +450,7 @@ RSpec.describe Exports::LettingsLogExportService do
             export_file.sub!("<ecstat2>6</ecstat2>", "<ecstat2>10</ecstat2>")
             export_file.sub!("<sexrab2>M</sexrab2>", "<sexrab2>R</sexrab2>")
             export_file.sub!("<gender_same_as_sex2>2</gender_same_as_sex2>", "<gender_same_as_sex2/>")
+            export_file.sub!("<gender_description2>Non-binary</gender_description2>", "<gender_description2/>")
             export_file.sub!("<relat2>P</relat2>", "<relat2>R</relat2>")
             export_file.sub!("<refused>0</refused>", "<refused>1</refused>")
             export_file.sub!("<hhtype>4</hhtype>", "<hhtype>3</hhtype>")

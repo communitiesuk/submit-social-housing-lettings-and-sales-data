@@ -247,10 +247,19 @@ private
 
   def tenant_gender_information_completed?(tenant_number)
     if form.start_year_2026_or_later?
-      public_send("sexrab#{tenant_number}").present? && public_send("gender_same_as_sex#{tenant_number}").present? && details_known_or_lead_tenant?(tenant_number)
+      gender_same_as_sex_completed = public_send("gender_same_as_sex#{tenant_number}").present? || gender_same_as_sex_not_asked?(tenant_number)
+      public_send("sexrab#{tenant_number}").present? && gender_same_as_sex_completed && details_known_or_lead_tenant?(tenant_number)
     else
       public_send("sex#{tenant_number}").present? && details_known_or_lead_tenant?(tenant_number)
     end
+  end
+
+  def gender_same_as_sex_not_asked?(person_number)
+    return false unless form.start_year_2027_or_later?
+    return false if person_number == 1
+
+    age = public_send("age#{person_number}")
+    age.nil? || age < 18
   end
 
   def details_known_or_lead_tenant?(tenant_number)
@@ -283,12 +292,16 @@ private
     end
   end
 
+  def use_sexrab_for_pregnancy_validation?(person_number)
+    gender_same_as_sex = public_send("gender_same_as_sex#{person_number}")
+    gender_same_as_sex == 1 || gender_same_as_sex_not_asked?(person_number)
+  end
+
   def person_is_male(person_number)
     if form.start_year_2026_or_later?
       sexrab = public_send("sexrab#{person_number}")
-      gender_same_as_sex = public_send("gender_same_as_sex#{person_number}")
 
-      sexrab == "M" && gender_same_as_sex == 1
+      sexrab == "M" && use_sexrab_for_pregnancy_validation?(person_number)
     else
       public_send("sex#{person_number}") == "M"
     end
