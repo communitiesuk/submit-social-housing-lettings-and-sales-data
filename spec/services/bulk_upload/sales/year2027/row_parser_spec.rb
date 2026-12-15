@@ -1483,7 +1483,7 @@ RSpec.describe BulkUpload::Sales::Year2027::RowParser do
           it "counts buyer 2 as a person with details" do
             parser.valid?
             expect(parser.errors.where(:field_46, category: :soft_validation).map(&:message)).to eql([
-              "You said there were 1 people in the household, however you have provided details for 2. Please confirm the correct number of household members and provide details for them.",
+              "You said there was 1 person in the household, however you have provided details for 2. Please confirm the correct number of household members and provide details for them.",
             ])
           end
         end

@@ -711,7 +711,7 @@ private
 
     errors.add(
       :field_46,
-      I18n.t("#{ERROR_BASE_KEY}.hholdcount.fewer_than_people_with_details", hholdcount: field_46, people_with_details: people_with_details_count),
+      I18n.t("#{ERROR_BASE_KEY}.hholdcount.fewer_than_people_with_details", count: field_46, people_with_details: people_with_details_count),
       category: :soft_validation,
     )
   end
