@@ -1477,6 +1477,17 @@ RSpec.describe BulkUpload::Sales::Year2027::RowParser do
           end
         end
 
+        context "when the number of household members is 1 and fewer than the number of people with details" do
+          let(:attributes) { not_staircasing_attributes.merge({ field_46: "1", field_29: "42", field_38: "41", field_48: "17" }) }
+
+          it "uses singular wording for the soft validation error" do
+            parser.valid?
+            expect(parser.errors.where(:field_46, category: :soft_validation).map(&:message)).to eql([
+              "You said there was 1 person in the household, however you have provided details for 3. Please confirm the correct number of household members and provide details for them.",
+            ])
+          end
+        end
+
         context "when it is a joint purchase and the number of household members is fewer than the number of buyers" do
           let(:attributes) { not_staircasing_attributes.merge({ field_12: "1", field_46: "1" }) }
 
