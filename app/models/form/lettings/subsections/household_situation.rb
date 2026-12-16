@@ -26,7 +26,18 @@ class Form::Lettings::Subsections::HouseholdSituation < ::Form::Subsection
   end
 
   def referral_questions
-    if form.start_year_2026_or_later?
+    if form.start_year_2027_or_later?
+      [
+        Form::Lettings::Pages::ReferralRegisterLa.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralOrgLaHr.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralOrgLaNotHr.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralRegisterPrp.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralNomsLaHr.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralNomsHr.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralOrgNominated.new(nil, nil, self),
+        Form::Lettings::Pages::ReferralOrgDirectlyReferred.new(nil, nil, self),
+      ]
+    elsif form.start_year_2026_or_later?
       [
         Form::Lettings::Pages::ReferralRegisterLa.new(nil, nil, self),
         Form::Lettings::Pages::ReferralRegisterPrp.new(nil, nil, self),
