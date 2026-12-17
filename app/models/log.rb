@@ -412,6 +412,19 @@ private
   PIO = PostcodeService.new
 
   LA_CHANGES = {
+    2027 => {
+      "E07000207" => "E06000067", # Elmbridge => East Surrey
+      "E07000208" => "E06000067", # Epsom and Ewell => East Surrey
+      "E07000210" => "E06000067", # Mole Valley => East Surrey
+      "E07000211" => "E06000067", # Reigate and Banstead => East Surrey
+      "E07000215" => "E06000067", # Tandridge => East Surrey
+      "E07000209" => "E06000068", # Guildford => West Surrey
+      "E07000212" => "E06000068", # Runnymede => West Surrey
+      "E07000213" => "E06000068", # Spelthorne => West Surrey
+      "E07000214" => "E06000068", # Surrey Heath => West Surrey
+      "E07000216" => "E06000068", # Waverley => West Surrey
+      "E07000217" => "E06000068", # Woking => West Surrey
+    },
     2025 => {
       "E08000016" => "E08000038", # Barnsley
       "E08000019" => "E08000039", # Sheffield
@@ -432,7 +445,7 @@ private
       LA_CHANGES[form.start_date.year][location_code]
     elsif BACKWARDS_LA_CHANGES[form.start_date.year]&.key?(location_code)
       BACKWARDS_LA_CHANGES[form.start_date.year][location_code]
-    elsif !LA_CHANGES.value?(location_code)
+    elsif LA_CHANGES.none? { |year, changes| year > form.start_date.year && changes.value?(location_code) }
       location_code
     end
   end
