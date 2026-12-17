@@ -19,6 +19,25 @@ module Validations::PropertyValidations
     end
   end
 
+  # Date from which "Tenant was evicted due to domestic abuse (perpetrator)" (rsnvac 26) may be selected.
+  # Tied to new legislation expected around October 2027 - the exact date is not yet confirmed.
+  # While this is nil, the option cannot be selected for any tenancy.
+  DOMESTIC_ABUSE_EVICTION_START_DATE = nil
+
+  def validate_rsnvac_domestic_abuse_eviction(record)
+    return unless record.is_evicted_due_to_domestic_abuse_perpetrator?
+
+    start_date = DOMESTIC_ABUSE_EVICTION_START_DATE
+
+    if start_date.nil?
+      record.errors.add :rsnvac, :domestic_abuse_eviction_not_available, message: I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_not_available")
+    elsif record.startdate.present? && record.startdate < start_date
+      formatted_date = start_date.to_formatted_s(:govuk_date)
+      record.errors.add :rsnvac, :domestic_abuse_eviction_before_start_date, message: I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_before_start_date", date: formatted_date)
+      record.errors.add :startdate, :skip_bu_error, message: I18n.t("validations.lettings.property.startdate.domestic_abuse_eviction_before_start_date", date: formatted_date)
+    end
+  end
+
   def validate_shared_housing_rooms(record)
     return unless record.unittype_gn
 

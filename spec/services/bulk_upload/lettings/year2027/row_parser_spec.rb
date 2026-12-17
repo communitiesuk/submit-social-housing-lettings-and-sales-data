@@ -270,6 +270,73 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
           }
         end
 
+        context "when field_16 (reason for vacancy) uses a new 2027 option" do
+          %w[23 24 25].each do |value|
+            context "and it is #{value}" do
+              let(:attributes) { valid_attributes.merge(field_16: value) }
+
+              it "accepts the value" do
+                parser.valid?
+                expect(parser.errors[:field_16]).to be_empty
+                expect(parser.log.rsnvac).to eq(value.to_i)
+              end
+            end
+          end
+
+          context "and it is 26 (evicted due to domestic abuse) before the legislation start date has been set" do
+            let(:attributes) { valid_attributes.merge(field_16: "26") }
+
+            before do
+              stub_const("Validations::PropertyValidations::DOMESTIC_ABUSE_EVICTION_START_DATE", nil)
+            end
+
+            it "adds an error to field_16 only" do
+              parser.valid?
+              expect(parser.errors[:field_16]).to include(I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_not_available"))
+              expect(parser.errors[:field_8]).to be_empty
+            end
+          end
+
+          context "and it is 26 (evicted due to domestic abuse) with a tenancy start date before the legislation start date" do
+            let(:attributes) { valid_attributes.merge(field_16: "26") }
+
+            before do
+              stub_const("Validations::PropertyValidations::DOMESTIC_ABUSE_EVICTION_START_DATE", now + 1.day)
+            end
+
+            it "adds an error to field_16 but not to the start date fields" do
+              parser.valid?
+              expect(parser.errors[:field_16]).to include(I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_before_start_date", date: (now + 1.day).to_formatted_s(:govuk_date)))
+              expect(parser.errors[:field_8]).to be_empty
+              expect(parser.errors[:field_9]).to be_empty
+              expect(parser.errors[:field_10]).to be_empty
+            end
+          end
+
+          context "and it is 26 (evicted due to domestic abuse) with a tenancy start date on or after the legislation start date" do
+            let(:attributes) { valid_attributes.merge(field_16: "26") }
+
+            before do
+              stub_const("Validations::PropertyValidations::DOMESTIC_ABUSE_EVICTION_START_DATE", now)
+            end
+
+            it "accepts the value" do
+              parser.valid?
+              expect(parser.errors[:field_16]).to be_empty
+              expect(parser.log.rsnvac).to eq(26)
+            end
+          end
+
+          context "and it is not a valid option" do
+            let(:attributes) { valid_attributes.merge(field_16: "27") }
+
+            it "adds an error to field_16" do
+              parser.valid?
+              expect(parser.errors[:field_16]).to be_present
+            end
+          end
+        end
+
         context "when valid row" do
           before do
             allow(FeatureToggle).to receive(:bulk_upload_duplicate_log_check_enabled?).and_return(true)
