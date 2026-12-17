@@ -571,6 +571,54 @@ RSpec.describe SalesLog, type: :model do
           end
         end
       end
+
+      context "when LAs have merged (LA inferred from postcode)" do
+        let(:address_sales_log_26_27) do
+          create(:sales_log, :shared_ownership_setup_complete, postcode_full: "CA10 1AA", saledate: Time.zone.local(2027, 3, 1), manual_address_entry_selected: true)
+        end
+        let(:address_sales_log_27_28) do
+          create(:sales_log, :shared_ownership_setup_complete, postcode_full: "CA10 1AA", saledate: Time.zone.local(2027, 5, 2), manual_address_entry_selected: true)
+        end
+
+        before do
+          Timecop.freeze(Time.zone.local(2027, 5, 10))
+          Singleton.__init__(FormHandler)
+        end
+
+        after do
+          Timecop.return
+        end
+
+        context "when old(2026) E-code gets returned" do
+          before do
+            WebMock.stub_request(:get, /api\.postcodes\.io\/postcodes\/CA101AA/)
+            .to_return(status: 200, body: '{"status":200,"result":{"admin_district":"Elmbridge","codes":{"admin_district":"E07000207"}}}', headers: {})
+          end
+
+          it "uses the new merged E-code for a 2027 log" do
+            expect(address_sales_log_27_28.la).to eq("E06000067")
+          end
+
+          it "keeps the old E-code for a 2026 log" do
+            expect(address_sales_log_26_27.la).to eq("E07000207")
+          end
+        end
+
+        context "when new(2027) E-code gets returned" do
+          before do
+            WebMock.stub_request(:get, /api\.postcodes\.io\/postcodes\/CA101AA/)
+            .to_return(status: 200, body: '{"status":200,"result":{"admin_district":"East Surrey","codes":{"admin_district":"E06000067"}}}', headers: {})
+          end
+
+          it "keeps the new merged E-code for a 2027 log" do
+            expect(address_sales_log_27_28.la).to eq("E06000067")
+          end
+
+          it "does not infer an LA for a 2026 log" do
+            expect(address_sales_log_26_27.la).to be_nil
+          end
+        end
+      end
     end
 
     context "when saving address with LAs that have changed E-codes" do
