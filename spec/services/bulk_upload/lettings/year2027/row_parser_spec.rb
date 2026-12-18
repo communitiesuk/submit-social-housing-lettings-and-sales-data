@@ -2269,7 +2269,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
 
       context "when an invalid ecstat1 is given" do
-        let(:attributes) { setup_section_params.merge({ field_47: 11, field_137: 123, field_136: 1 }) }
+        let(:attributes) { setup_section_params.merge({ field_47: 20, field_137: 123, field_136: 1 }) }
 
         it "does not run net income soft validations validation" do
           parser.valid?
