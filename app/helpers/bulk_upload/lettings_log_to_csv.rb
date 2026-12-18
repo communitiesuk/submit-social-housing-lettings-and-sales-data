@@ -240,6 +240,7 @@ class BulkUpload::LettingsLogToCsv
       log.supcharg,
       log.hbrentshortfall,
       log.tshortfall,
+      log.owning_organisation.la? ? log.referral_org : nil,
     ]
   end
 

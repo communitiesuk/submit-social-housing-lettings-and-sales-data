@@ -1171,7 +1171,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
       end
     end
 
-    describe "#field_131, field_132, field_133, field_134" do # referral
+    describe "#field_131, field_132, field_133, field_134, field_148" do # referral
       context "when org is LA" do
         let(:owning_org) { create(:organisation, :la, :with_old_visible_id) }
 
@@ -1189,6 +1189,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_blank
               expect(parser.errors[:field_133]).to be_blank
               expect(parser.errors[:field_134]).to be_blank
+              expect(parser.errors[:field_148]).to be_blank
             end
           end
 
@@ -1201,6 +1202,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_present
               expect(parser.errors[:field_133]).to be_present
               expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
             end
           end
 
@@ -1213,6 +1215,120 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_present
               expect(parser.errors[:field_133]).to be_present
               expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
+            end
+          end
+
+          context "and field_131 is valid and does not expect an answer for field_148" do
+            context "and field_148 is given" do
+              let(:attributes) { renewal_attributes.merge({ field_131: 1, field_148: 21 }) }
+
+              it "adds errors to all referral fields" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_present
+                expect(parser.errors[:field_132]).to be_present
+                expect(parser.errors[:field_133]).to be_present
+                expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
+              end
+            end
+          end
+
+          context "and field_131 is 3 and expects an answer for field_148" do
+            let(:field_131_attributes) { renewal_attributes.merge({ field_131: 3 }) }
+
+            context "and field_148 is valid" do
+              let(:attributes) { field_131_attributes.merge({ field_148: 24 }) }
+
+              it "does not add an error" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_blank
+                expect(parser.errors[:field_132]).to be_blank
+                expect(parser.errors[:field_133]).to be_blank
+                expect(parser.errors[:field_134]).to be_blank
+                expect(parser.errors[:field_148]).to be_blank
+              end
+
+              it "sets referral_register and referral_org" do
+                parser.valid?
+                expect(parser.log.referral_register).to eq(3)
+                expect(parser.log.referral_org).to eq(24)
+              end
+            end
+
+            context "and field_148 is invalid" do
+              let(:attributes) { field_131_attributes.merge({ field_148: 35 }) } # needs field_131 to be 10
+
+              it "adds errors to all referral fields" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_present
+                expect(parser.errors[:field_132]).to be_present
+                expect(parser.errors[:field_133]).to be_present
+                expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
+              end
+            end
+
+            context "and field_148 is blank" do
+              let(:attributes) { field_131_attributes.merge({ field_148: nil }) }
+
+              it "adds errors to all referral fields" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_present
+                expect(parser.errors[:field_132]).to be_present
+                expect(parser.errors[:field_133]).to be_present
+                expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
+              end
+            end
+          end
+
+          context "and field_131 is 10 and expects an answer for field_148" do
+            let(:field_131_attributes) { renewal_attributes.merge({ field_131: 10 }) }
+
+            context "and field_148 is valid" do
+              let(:attributes) { field_131_attributes.merge({ field_148: 35 }) }
+
+              it "does not add an error" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_blank
+                expect(parser.errors[:field_132]).to be_blank
+                expect(parser.errors[:field_133]).to be_blank
+                expect(parser.errors[:field_134]).to be_blank
+                expect(parser.errors[:field_148]).to be_blank
+              end
+
+              it "sets referral_register and referral_org" do
+                parser.valid?
+                expect(parser.log.referral_register).to eq(10)
+                expect(parser.log.referral_org).to eq(35)
+              end
+            end
+
+            context "and field_148 is invalid" do
+              let(:attributes) { field_131_attributes.merge({ field_148: 24 }) } # needs field_131 to be 3
+
+              it "adds errors to all referral fields" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_present
+                expect(parser.errors[:field_132]).to be_present
+                expect(parser.errors[:field_133]).to be_present
+                expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
+              end
+            end
+
+            context "and field_148 is blank" do
+              let(:attributes) { field_131_attributes.merge({ field_148: nil }) }
+
+              it "adds errors to all referral fields" do
+                parser.valid?
+                expect(parser.errors[:field_131]).to be_present
+                expect(parser.errors[:field_132]).to be_present
+                expect(parser.errors[:field_133]).to be_present
+                expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
+              end
             end
           end
 
@@ -1225,12 +1341,13 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_present
               expect(parser.errors[:field_133]).to be_present
               expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
             end
           end
         end
 
         context "and is renewal" do
-          let(:attributes) { org_attributes.merge({ field_7: 1, field_131: 1, field_132: 5, field_133: 1, field_134: 1 }) }
+          let(:attributes) { org_attributes.merge({ field_7: 1, field_131: 1, field_132: 5, field_133: 1, field_134: 1, field_148: 21 }) }
 
           it "does not add an error for referral fields" do
             parser.valid?
@@ -1238,6 +1355,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
             expect(parser.errors[:field_132]).to be_blank
             expect(parser.errors[:field_133]).to be_blank
             expect(parser.errors[:field_134]).to be_blank
+            expect(parser.errors[:field_148]).to be_blank
           end
         end
       end
@@ -1259,6 +1377,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_blank
               expect(parser.errors[:field_133]).to be_blank
               expect(parser.errors[:field_134]).to be_blank
+              expect(parser.errors[:field_148]).to be_blank
             end
 
             context "and later fields are given" do
@@ -1270,7 +1389,21 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                 expect(parser.errors[:field_132]).to be_present
                 expect(parser.errors[:field_133]).to be_present
                 expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
               end
+            end
+          end
+
+          context "and field_132 is valid and field_148 is given" do
+            let(:attributes) { renewal_attributes.merge({ field_132: 5, field_148: 21 }) }
+
+            it "adds errors to all referral fields" do
+              parser.valid?
+              expect(parser.errors[:field_131]).to be_present
+              expect(parser.errors[:field_132]).to be_present
+              expect(parser.errors[:field_133]).to be_present
+              expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
             end
           end
 
@@ -1283,6 +1416,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_present
               expect(parser.errors[:field_133]).to be_present
               expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
             end
           end
 
@@ -1295,6 +1429,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
               expect(parser.errors[:field_132]).to be_present
               expect(parser.errors[:field_133]).to be_present
               expect(parser.errors[:field_134]).to be_present
+              expect(parser.errors[:field_148]).to be_present
             end
           end
 
@@ -1310,6 +1445,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                 expect(parser.errors[:field_132]).to be_blank
                 expect(parser.errors[:field_133]).to be_blank
                 expect(parser.errors[:field_134]).to be_blank
+                expect(parser.errors[:field_148]).to be_blank
               end
 
               context "and later fields are given" do
@@ -1321,6 +1457,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                   expect(parser.errors[:field_132]).to be_present
                   expect(parser.errors[:field_133]).to be_present
                   expect(parser.errors[:field_134]).to be_present
+                  expect(parser.errors[:field_148]).to be_present
                 end
               end
             end
@@ -1334,6 +1471,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                 expect(parser.errors[:field_132]).to be_present
                 expect(parser.errors[:field_133]).to be_present
                 expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
               end
             end
 
@@ -1346,6 +1484,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                 expect(parser.errors[:field_132]).to be_present
                 expect(parser.errors[:field_133]).to be_present
                 expect(parser.errors[:field_134]).to be_present
+                expect(parser.errors[:field_148]).to be_present
               end
             end
 
@@ -1361,6 +1500,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                   expect(parser.errors[:field_132]).to be_blank
                   expect(parser.errors[:field_133]).to be_blank
                   expect(parser.errors[:field_134]).to be_blank
+                  expect(parser.errors[:field_148]).to be_blank
                 end
               end
 
@@ -1373,6 +1513,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                   expect(parser.errors[:field_132]).to be_present
                   expect(parser.errors[:field_133]).to be_present
                   expect(parser.errors[:field_134]).to be_present
+                  expect(parser.errors[:field_148]).to be_present
                 end
               end
 
@@ -1385,6 +1526,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
                   expect(parser.errors[:field_132]).to be_present
                   expect(parser.errors[:field_133]).to be_present
                   expect(parser.errors[:field_134]).to be_present
+                  expect(parser.errors[:field_148]).to be_present
                 end
               end
             end
@@ -1392,7 +1534,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
         end
 
         context "and is renewal" do
-          let(:attributes) { org_attributes.merge({ field_7: 1, field_131: 1, field_132: 5, field_133: 1, field_134: 1 }) }
+          let(:attributes) { org_attributes.merge({ field_7: 1, field_131: 1, field_132: 5, field_133: 1, field_134: 1, field_148: 21 }) }
 
           it "does not add an error for referral fields" do
             parser.valid?
@@ -1400,6 +1542,7 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
             expect(parser.errors[:field_132]).to be_blank
             expect(parser.errors[:field_133]).to be_blank
             expect(parser.errors[:field_134]).to be_blank
+            expect(parser.errors[:field_148]).to be_blank
           end
         end
       end
