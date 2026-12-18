@@ -180,6 +180,90 @@ RSpec.describe Validations::PropertyValidations do
     end
   end
 
+  describe "#validate_rsnvac_domestic_abuse_eviction" do
+    let(:not_available_error) { I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_not_available") }
+
+    context "when the reason for vacancy is not eviction due to domestic abuse (perpetrator)" do
+      it "does not add an error" do
+        log.rsnvac = 21
+        property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+        expect(log.errors).to be_empty
+      end
+    end
+
+    context "when the reason for vacancy is eviction due to domestic abuse (perpetrator)" do
+      before do
+        log.rsnvac = 26
+      end
+
+      context "and the legislation start date has not been set" do
+        before do
+          stub_const("Validations::PropertyValidations::DOMESTIC_ABUSE_EVICTION_START_DATE", nil)
+          log.startdate = Time.zone.local(2028, 1, 1)
+        end
+
+        it "adds an error to rsnvac only" do
+          property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+          expect(log.errors["rsnvac"]).to include(not_available_error)
+          expect(log.errors["startdate"]).to be_empty
+        end
+      end
+
+      context "and the legislation start date has been set" do
+        let(:legislation_date) { Time.zone.local(2027, 10, 1) }
+
+        before do
+          stub_const("Validations::PropertyValidations::DOMESTIC_ABUSE_EVICTION_START_DATE", legislation_date)
+        end
+
+        context "and the tenancy start date is before the legislation start date" do
+          before do
+            log.startdate = Time.zone.local(2027, 9, 30)
+          end
+
+          it "adds errors to rsnvac and startdate" do
+            property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+            expect(log.errors["rsnvac"]).to include(I18n.t("validations.lettings.property.rsnvac.domestic_abuse_eviction_before_start_date", date: "1 October 2027"))
+            expect(log.errors["startdate"]).to include(I18n.t("validations.lettings.property.startdate.domestic_abuse_eviction_before_start_date", date: "1 October 2027"))
+          end
+        end
+
+        context "and the tenancy start date is on the legislation start date" do
+          before do
+            log.startdate = legislation_date
+          end
+
+          it "does not add an error" do
+            property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+            expect(log.errors).to be_empty
+          end
+        end
+
+        context "and the tenancy start date is after the legislation start date" do
+          before do
+            log.startdate = Time.zone.local(2027, 11, 15)
+          end
+
+          it "does not add an error" do
+            property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+            expect(log.errors).to be_empty
+          end
+        end
+
+        context "and the tenancy start date is not set" do
+          before do
+            log.startdate = nil
+          end
+
+          it "does not add an error" do
+            property_validator.validate_rsnvac_domestic_abuse_eviction(log)
+            expect(log.errors).to be_empty
+          end
+        end
+      end
+    end
+  end
+
   describe "#validate_uprn" do
     context "when within length limit but alphanumeric" do
       let(:log) { build(:sales_log, uprn: "123abc") }

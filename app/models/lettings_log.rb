@@ -465,7 +465,12 @@ class LettingsLog < Log
   end
 
   def vacancy_reason_not_renewal_or_first_let?
-    [5, 6, 8, 9, 10, 11, 12, 13, 18, 19, 20, 21, 22].include? rsnvac
+    [5, 6, 8, 9, 10, 11, 12, 13, 18, 19, 20, 21, 22, 23, 24, 25, 26].include? rsnvac
+  end
+
+  def is_evicted_due_to_domestic_abuse_perpetrator?
+    # 26: Tenant was evicted due to domestic abuse (perpetrator)
+    rsnvac == 26
   end
 
   def previous_tenancy_was_temporary?
