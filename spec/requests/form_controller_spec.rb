@@ -1419,6 +1419,50 @@ RSpec.describe FormController, type: :request do
             end
           end
         end
+
+        context "when a hard validation error is triggered on a question accessed from an interruption screen" do
+          let(:interruption_page_id) { "age_lead_tenant_over_retirement_value_check" }
+          let(:question_url) { "/lettings-logs/#{lettings_log.id}/lead-tenant-age?referrer=interruption_screen" }
+          let(:invalid_params) do
+            {
+              id: lettings_log.id,
+              lettings_log: {
+                page: "lead_tenant_age",
+                age1_known: 0,
+                age1: 2000,
+                interruption_page_id:,
+              },
+            }
+          end
+
+          before do
+            lettings_log.update!(startdate: Time.zone.today)
+            post question_url, params: invalid_params, headers: headers.merge({ "HTTP_REFERER" => question_url })
+            get response.location, headers: headers.merge({ "HTTP_REFERER" => question_url })
+          end
+
+          it "remembers which interruption screen the user came from" do
+            hidden_field = Capybara.string(response.body).find("input[name='lettings_log[interruption_page_id]']", visible: false)
+            expect(hidden_field.value).to eq(interruption_page_id)
+          end
+
+          it "returns to the interruption screen once a valid answer is given" do
+            remembered_page_id = Capybara.string(response.body).find("input[name='lettings_log[interruption_page_id]']", visible: false).value
+            valid_params = {
+              id: lettings_log.id,
+              lettings_log: {
+                page: "lead_tenant_age",
+                age1_known: 0,
+                age1: 20,
+                interruption_page_id: remembered_page_id,
+              },
+            }
+
+            post question_url, params: valid_params, headers: headers.merge({ "HTTP_REFERER" => question_url })
+
+            expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/age-lead-tenant-over-retirement-value-check")
+          end
+        end
       end
 
       context "with checkbox questions" do
