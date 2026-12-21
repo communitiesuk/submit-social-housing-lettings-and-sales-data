@@ -1274,8 +1274,32 @@ RSpec.describe BulkUpload::Lettings::Year2027::RowParser do
             end
           end
 
+          context "and field_132 is 8" do
+            let(:attributes) { renewal_attributes.merge({ field_132: 8 }) }
+
+            it "does not add an error" do
+              parser.valid?
+              expect(parser.errors[:field_131]).to be_blank
+              expect(parser.errors[:field_132]).to be_blank
+              expect(parser.errors[:field_133]).to be_blank
+              expect(parser.errors[:field_134]).to be_blank
+            end
+          end
+
           context "and field_132 is invalid" do
             let(:attributes) { renewal_attributes.merge({ field_132: 1 }) } # LA option
+
+            it "adds errors to all referral fields" do
+              parser.valid?
+              expect(parser.errors[:field_131]).to be_present
+              expect(parser.errors[:field_132]).to be_present
+              expect(parser.errors[:field_133]).to be_present
+              expect(parser.errors[:field_134]).to be_present
+            end
+          end
+
+          context "and field_132 is 9 (Don't know)" do
+            let(:attributes) { renewal_attributes.merge({ field_132: 9 }) }
 
             it "adds errors to all referral fields" do
               parser.valid?
