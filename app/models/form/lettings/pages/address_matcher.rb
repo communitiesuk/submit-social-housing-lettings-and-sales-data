@@ -24,6 +24,6 @@ class Form::Lettings::Pages::AddressMatcher < ::Form::Page
   def skip_href(log = nil)
     return unless log
 
-    "/#{log.log_type.dasherize}s/#{log.id}/property-unit-type"
+    "property-unit-type"
   end
 end

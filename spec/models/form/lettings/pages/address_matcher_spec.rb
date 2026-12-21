@@ -30,7 +30,7 @@ RSpec.describe Form::Lettings::Pages::AddressMatcher, type: :model do
 
   it "has the correct skip_href" do
     expect(page.skip_href(log)).to eq(
-      "/lettings-logs/#{log.id}/property-unit-type",
+      "property-unit-type",
     )
   end
 end
