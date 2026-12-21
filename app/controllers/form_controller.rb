@@ -225,7 +225,9 @@ private
   end
 
   def valid_interruption_page_id(page_id)
-    page_id if page_id.present? && form&.get_page(page_id)&.interruption_screen?
+    return if page_id.blank?
+
+    page_id if page_id == "duplicate_logs" || form&.get_page(page_id)&.interruption_screen?
   end
 
   def page_has_duplicate_check_question
