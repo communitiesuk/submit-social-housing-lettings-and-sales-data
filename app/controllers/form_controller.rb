@@ -74,7 +74,7 @@ class FormController < ApplicationController
   end
 
   def show_page
-    if request.params["interruption_page_id"].present?
+    if valid_interruption_page_id(request.params["interruption_page_id"])
       @interruption_page_id = request.params["interruption_page_id"]
       @interruption_page_referrer_type = request.params["interruption_page_referrer_type"]
     elsif request.params["referrer"] == "interruption_screen" && request.headers["HTTP_REFERER"].present?
@@ -217,11 +217,15 @@ private
   end
 
   def previous_interruption_screen_page_id
-    params[@log.log_type]["interruption_page_id"]
+    valid_interruption_page_id(params[@log.log_type]["interruption_page_id"])
   end
 
   def previous_interruption_screen_referrer
     params[@log.log_type]["interruption_page_referrer_type"].presence
+  end
+
+  def valid_interruption_page_id(page_id)
+    page_id if page_id.present? && form&.get_page(page_id)&.interruption_screen?
   end
 
   def page_has_duplicate_check_question

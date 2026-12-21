@@ -1463,6 +1463,50 @@ RSpec.describe FormController, type: :request do
             expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/age-lead-tenant-over-retirement-value-check")
           end
         end
+
+        context "when the interruption page id is not a valid interruption page" do
+          let(:question_url) { "/lettings-logs/#{lettings_log.id}/lead-tenant-age?referrer=interruption_screen" }
+          let(:params) do
+            {
+              id: lettings_log.id,
+              lettings_log: {
+                page: "lead_tenant_age",
+                age1_known: 0,
+                age1: 20,
+                interruption_page_id:,
+              },
+            }
+          end
+
+          before do
+            lettings_log.update!(startdate: Time.zone.today)
+          end
+
+          context "when the page is not an interruption page" do
+            let(:interruption_page_id) { "lead_tenant_age" }
+
+            it "does not redirect to that page after a valid answer is submitted" do
+              post question_url, params:, headers: headers.merge({ "HTTP_REFERER" => question_url })
+              expect(response).not_to redirect_to("/lettings-logs/#{lettings_log.id}/lead-tenant-age")
+            end
+
+            it "does not store it on the question page" do
+              get "#{question_url}&interruption_page_id=#{interruption_page_id}", headers: headers
+              hidden_field = Capybara.string(response.body).find("input[name='lettings_log[interruption_page_id]']", visible: false)
+              expect(hidden_field.value).to be_blank
+            end
+          end
+
+          context "when the page does not exist" do
+            let(:interruption_page_id) { "not_a_real_page" }
+
+            it "ignores it and redirects as normal after a valid answer is submitted" do
+              post question_url, params:, headers: headers.merge({ "HTTP_REFERER" => question_url })
+              expect(response).to have_http_status(:redirect)
+              expect(response.location).not_to include("not-a-real-page")
+            end
+          end
+        end
       end
 
       context "with checkbox questions" do
