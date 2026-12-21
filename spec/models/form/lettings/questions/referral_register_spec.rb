@@ -45,8 +45,36 @@ RSpec.describe Form::Lettings::Questions::ReferralRegister, type: :model do
     end
   end
 
+  context "when log is owned by an LA and form year is 2027 or later" do
+    let(:provider_type) { :la }
+    let(:form) { instance_double(Form, start_date: Time.zone.local(2027, 4, 1), start_year_2027_or_later?: true) }
+
+    it "has the correct answer_options" do
+      expect(question.answer_options).to eq(
+        {
+          "1" => {
+            "value" => "Renewal to the same tenant in the same property",
+          },
+          "2" => {
+            "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
+          },
+          "3" => {
+            "value" => "From a housing register (waiting list)",
+          },
+          "10" => {
+            "value" => "From outside the housing register (waiting list)",
+          },
+          "4" => {
+            "value" => "Tenant applied directly (not via housing register)",
+          },
+        }.freeze,
+      )
+    end
+  end
+
   context "when log is owned by an LA" do
     let(:provider_type) { :la }
+    let(:form) { instance_double(Form, start_date: Time.zone.today, start_year_2027_or_later?: false) }
 
     it "has the correct answer_options" do
       expect(question.answer_options).to eq(
