@@ -6,6 +6,6 @@ class Form::Lettings::Pages::LeadTenantWorkingSituation < ::Form::Page
   end
 
   def questions
-    @questions ||= [Form::Lettings::Questions::WorkingSituation1.new(nil, nil, self)]
+    @questions ||= [Form::Lettings::Questions::LeadTenantWorkingSituation.new(nil, nil, self)]
   end
 end
