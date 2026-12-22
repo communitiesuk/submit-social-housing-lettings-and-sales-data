@@ -13,7 +13,7 @@ def find_or_create_user(organisation, email, name, role)
 end
 
 if LocalAuthority.count.zero?
-  paths = ["config/local_authorities_data/initial_local_authorities.csv", "config/local_authorities_data/2025_local_authorities.csv"]
+  paths = ["config/local_authorities_data/initial_local_authorities.csv", "config/local_authorities_data/2025_local_authorities.csv", "config/local_authorities_data/2027_local_authorities.csv"]
   paths.each do |path|
     service = Imports::LocalAuthoritiesService.new(path:)
     service.call
@@ -167,7 +167,7 @@ unless Rails.env.test?
     end
 
     if LocalAuthorityLink.count.zero?
-      links_data_paths = ["config/local_authorities_data/local_authority_links_2023.csv", "config/local_authorities_data/local_authority_links_2022.csv"]
+      links_data_paths = ["config/local_authorities_data/local_authority_links_2023.csv", "config/local_authorities_data/local_authority_links_2022.csv", "config/local_authorities_data/local_authority_links_2025.csv", "config/local_authorities_data/local_authority_links_2027.csv"]
       links_data_paths.each do |path|
         service = Imports::LocalAuthorityLinksService.new(path:)
         service.call
@@ -177,7 +177,7 @@ unless Rails.env.test?
 end
 
 if LocalAuthority.count.zero?
-  paths = ["config/local_authorities_data/initial_local_authorities.csv", "config/local_authorities_data/2025_local_authorities.csv"]
+  paths = ["config/local_authorities_data/initial_local_authorities.csv", "config/local_authorities_data/2025_local_authorities.csv", "config/local_authorities_data/2027_local_authorities.csv"]
   paths.each do |path|
     service = Imports::LocalAuthoritiesService.new(path:)
     service.call
