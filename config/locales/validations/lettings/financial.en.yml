@@ -35,8 +35,8 @@ en:
           earnings_missing: "Enter how much income the household has in total."
         brent:
           negative_currency: "Enter an amount above 0."
-          below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, local authority and (if general needs) number of bedrooms."
-          above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, local authority and (if general needs) number of bedrooms."
+          below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, rent type, stock owner, local authority and (if general needs) number of bedrooms."
+          above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, rent type, stock owner, local authority and (if general needs) number of bedrooms."
         scharge:
           negative_currency: "Enter an amount above 0."
           rent_out_of_range: "Enter a value for the %{charge_name} between £0 and %{maximum_per_period} paid %{frequency}. %{maximum_per_period} is the max limit for rent and charges paid %{frequency} for %{letting_type} lettings owned by a %{provider_type}."
@@ -74,19 +74,22 @@ en:
           rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type based on this local authority."
           rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type based on this local authority."
         postcode_known:
-          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, local authority and number of bedrooms."
-          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, local authority and number of bedrooms."
+          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, rent type, stock owner, local authority and number of bedrooms."
+          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, rent type, stock owner, local authority and number of bedrooms."
         scheme_id:
-          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period and local authority."
-          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period and local authority."
+          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, rent type, stock owner and local authority."
+          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, rent type, stock owner and local authority."
         location_id:
-          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period and local authority."
-          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period and local authority."
+          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type. Please check the rent, rent period, rent type, stock owner and local authority."
+          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type. Please check the rent, rent period, rent type, stock owner and local authority."
         rent_type:
           rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type based on this lettings type."
           rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type based on this lettings type."
         needstype:
           rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type based on this lettings type."
           rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type based on this lettings type."
+        owning_organisation_id:
+          rent_below_hard_min: "Rent is below the absolute minimum expected for a property of this type based on this stock owner."
+          rent_above_hard_max: "Rent is higher than the absolute maximum expected for a property of this type based on this stock owner."
         hb:
           housing_benefits_not_match_income_source: "You answered that none of the household’s income is from Universal Credit, state pensions or benefits, but also that the tenant is likely to be receiving Universal Credit or housing benefit."

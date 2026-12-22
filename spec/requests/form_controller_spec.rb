@@ -291,6 +291,54 @@ RSpec.describe FormController, type: :request do
       end
     end
 
+    context "when changing the stock owner moves the rent outside the hard rent range" do
+      let(:la_stock_owner) { create(:organisation, provider_type: "LA") }
+      let(:prp_stock_owner) { create(:organisation, provider_type: "PRP") }
+      let(:lettings_log) do
+        create(
+          :lettings_log,
+          :setup_completed,
+          owning_organisation: la_stock_owner,
+          managing_organisation: organisation,
+          assigned_to: user,
+          la: "E07000223",
+          beds: 2,
+          period: 1,
+          brent: 200,
+        )
+      end
+      let(:params) do
+        {
+          id: lettings_log.id,
+          lettings_log: {
+            page: "stock_owner",
+            owning_organisation_id: prp_stock_owner.id,
+          },
+        }
+      end
+
+      before do
+        organisation.stock_owners << la_stock_owner
+        organisation.stock_owners << prp_stock_owner
+        start_year = lettings_log.collection_start_year
+        # affordable rent, general needs: lettype 5 for a PRP stock owner, 7 for an LA stock owner
+        LaRentRange.create!(ranges_rent_id: 1, la: "E07000223", beds: 2, lettype: 5, soft_min: 50, soft_max: 90, hard_min: 10, hard_max: 100, start_year:)
+        LaRentRange.create!(ranges_rent_id: 2, la: "E07000223", beds: 2, lettype: 7, soft_min: 50, soft_max: 250, hard_min: 10, hard_max: 300, start_year:)
+      end
+
+      it "shows the rent range error on the stock owner page and does not change the stock owner" do
+        expect(lettings_log.reload.brent).to eq(200)
+
+        post "/lettings-logs/#{lettings_log.id}/stock-owner", params: params
+
+        expect(response).to redirect_to("/lettings-logs/#{lettings_log.id}/stock-owner")
+        follow_redirect!
+        expect(page).to have_content(I18n.t("validations.lettings.financial.owning_organisation_id.rent_above_hard_max"))
+        expect(lettings_log.reload.owning_organisation).to eq(la_stock_owner)
+        expect(lettings_log.brent).to eq(200)
+      end
+    end
+
     context "with only adding the stock owner" do
       let(:params) do
         {
