@@ -32,6 +32,10 @@ RSpec.describe Form::Sales::Pages::AddressSearch, type: :model do
     expect(page.question_number).to eq(15)
   end
 
+  it "has a relative skip_href" do
+    expect(page.skip_href(build(:sales_log))).to eq("property-number-of-bedrooms")
+  end
+
   context "with 2025/26 form" do
     let(:start_date) { Time.utc(2025, 4, 1) }
 

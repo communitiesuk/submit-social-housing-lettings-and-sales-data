@@ -30,7 +30,7 @@ RSpec.describe Form::Sales::Pages::AddressMatcher, type: :model do
 
   it "has the correct skip_href" do
     expect(page.skip_href(log)).to eq(
-      "/sales-logs/#{log.id}/property-number-of-bedrooms",
+      "property-number-of-bedrooms",
     )
   end
 end

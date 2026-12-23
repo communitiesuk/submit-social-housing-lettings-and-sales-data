@@ -1,7 +1,6 @@
 <% content_for :title, "Check your email" %>
 
-<% url_prefix = resource_name == :user ? "account" : "admin" %>
-<%= form_with(model: resource, url: "/#{url_prefix}/two-factor-authentication", html: { method: :put }) do |f| %>
+<%= form_with(model: resource, url: send("#{resource_name}_two_factor_authentication_path"), html: { method: :put }) do |f| %>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <%= f.govuk_error_summary %>
