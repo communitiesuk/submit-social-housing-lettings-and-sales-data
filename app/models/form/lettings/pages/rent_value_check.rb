@@ -30,6 +30,6 @@ class Form::Lettings::Pages::RentValueCheck < ::Form::Page
   end
 
   def interruption_screen_question_ids
-    %w[brent period startdate uprn postcode_full la beds rent_type needstype]
+    %w[brent period owning_organisation_id needstype startdate rent_type uprn postcode_full la beds]
   end
 end

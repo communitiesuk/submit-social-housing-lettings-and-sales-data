@@ -234,6 +234,7 @@ private
         record.errors.add :rent_type, :skip_bu_error, message: I18n.t("validations.lettings.financial.rent_type.rent_below_hard_min")
         record.errors.add :needstype, :skip_bu_error, message: I18n.t("validations.lettings.financial.needstype.rent_below_hard_min")
         record.errors.add :period, I18n.t("validations.lettings.financial.period.rent_below_hard_min")
+        record.errors.add :owning_organisation_id, :skip_bu_error, message: I18n.t("validations.lettings.financial.owning_organisation_id.rent_below_hard_min")
       end
 
       if record.weekly_value(record["brent"]) > rent_range.hard_max
@@ -247,6 +248,7 @@ private
         record.errors.add :rent_type, :skip_bu_error, message: I18n.t("validations.lettings.financial.rent_type.rent_above_hard_max")
         record.errors.add :needstype, :skip_bu_error, message: I18n.t("validations.lettings.financial.needstype.rent_above_hard_max")
         record.errors.add :period, I18n.t("validations.lettings.financial.period.rent_above_hard_max")
+        record.errors.add :owning_organisation_id, :skip_bu_error, message: I18n.t("validations.lettings.financial.owning_organisation_id.rent_above_hard_max")
       end
     end
   end

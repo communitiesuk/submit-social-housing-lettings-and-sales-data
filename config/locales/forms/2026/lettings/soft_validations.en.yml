@@ -96,7 +96,7 @@ en:
             page_header: ""
             check_answer_label: "Total rent confirmation"
             check_answer_prompt: "Confirm total rent"
-            hint_text: "Check the following:<ul class=\"govuk-body-l app-panel--interruption\"><li>the decimal point</li><li>the frequency, for example every week or every calendar month</li><li>the rent type is correct, for example affordable or social rent</li></ul>"
+            hint_text: "Check the following:<ul class=\"govuk-body-l app-panel--interruption\"><li>the decimal point</li><li>the frequency, for example every week or every calendar month</li><li>the rent type is correct, for example affordable or social rent</li><li>the stock owner is correct, for example a local authority or private registered provider</li></ul>"
             question_text:  "Are you sure this is correct?"
             title_text: "You told us the rent is %{brent}."
             informative_text: "This is %{higher_or_lower} than we would expect."

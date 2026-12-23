@@ -1034,7 +1034,7 @@ RSpec.describe Validations::FinancialValidations do
           expect(record.errors["brent"])
             .to include(match I18n.t("validations.lettings.financial.brent.below_hard_min"))
 
-          %w[beds la postcode_known scheme_id location_id rent_type needstype period].each do |field|
+          %w[beds la postcode_known scheme_id location_id rent_type needstype period owning_organisation_id].each do |field|
             expect(record.errors[field])
               .to include(match I18n.t("validations.lettings.financial.#{field}.rent_below_hard_min"))
           end
@@ -1053,7 +1053,7 @@ RSpec.describe Validations::FinancialValidations do
           expect(record.errors["brent"])
             .to include(match I18n.t("validations.lettings.financial.brent.above_hard_max"))
 
-          %w[beds la postcode_known scheme_id location_id rent_type needstype period].each do |field|
+          %w[beds la postcode_known scheme_id location_id rent_type needstype period owning_organisation_id].each do |field|
             expect(record.errors[field])
               .to include(match I18n.t("validations.lettings.financial.#{field}.rent_above_hard_max"))
           end
@@ -1071,7 +1071,7 @@ RSpec.describe Validations::FinancialValidations do
           expect(record.errors["brent"])
             .to include(match I18n.t("validations.lettings.financial.brent.above_hard_max"))
 
-          %w[beds la postcode_known scheme_id location_id rent_type needstype period].each do |field|
+          %w[beds la postcode_known scheme_id location_id rent_type needstype period owning_organisation_id].each do |field|
             expect(record.errors[field])
               .to include(match I18n.t("validations.lettings.financial.#{field}.rent_above_hard_max"))
           end
@@ -1089,7 +1089,7 @@ RSpec.describe Validations::FinancialValidations do
           expect(record.errors["brent"])
             .to include(match I18n.t("validations.lettings.financial.brent.above_hard_max"))
 
-          %w[beds la postcode_known scheme_id location_id rent_type needstype period].each do |field|
+          %w[beds la postcode_known scheme_id location_id rent_type needstype period owning_organisation_id].each do |field|
             expect(record.errors[field])
               .to include(match I18n.t("validations.lettings.financial.#{field}.rent_above_hard_max"))
           end
