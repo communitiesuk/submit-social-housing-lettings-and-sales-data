@@ -48,7 +48,7 @@ class FormController < ApplicationController
         flash[:log_data] = responses_for_page
         question_ids = (@log.errors.map(&:attribute) - [:base]).uniq
         flash[:pages_with_errors_count] = question_ids.map { |id| @log.form.get_question(id, @log)&.page&.id }.compact.uniq.count
-        redirect_to send("#{@log.log_type}_#{@page.id}_path", @log, { referrer: request.params["referrer"], original_page_id: request.params["original_page_id"], related_question_ids: request.params["related_question_ids"] })
+        redirect_to send("#{@log.log_type}_#{@page.id}_path", @log, { referrer: request.params["referrer"], original_page_id: request.params["original_page_id"], related_question_ids: request.params["related_question_ids"], interruption_page_id: previous_interruption_screen_page_id, interruption_page_referrer_type: previous_interruption_screen_referrer })
       end
     else
       render_not_found
@@ -74,7 +74,10 @@ class FormController < ApplicationController
   end
 
   def show_page
-    if request.params["referrer"] == "interruption_screen" && request.headers["HTTP_REFERER"].present?
+    if valid_interruption_page_id(request.params["interruption_page_id"])
+      @interruption_page_id = request.params["interruption_page_id"]
+      @interruption_page_referrer_type = request.params["interruption_page_referrer_type"]
+    elsif request.params["referrer"] == "interruption_screen" && request.headers["HTTP_REFERER"].present?
       @interruption_page_id = URI.parse(request.headers["HTTP_REFERER"]).path.split("/").last.underscore
       @interruption_page_referrer_type = from_referrer_query("referrer")
     end
@@ -214,11 +217,17 @@ private
   end
 
   def previous_interruption_screen_page_id
-    params[@log.log_type]["interruption_page_id"]
+    valid_interruption_page_id(params[@log.log_type]["interruption_page_id"])
   end
 
   def previous_interruption_screen_referrer
     params[@log.log_type]["interruption_page_referrer_type"].presence
+  end
+
+  def valid_interruption_page_id(page_id)
+    return if page_id.blank?
+
+    page_id if page_id == "duplicate_logs" || form&.get_page(page_id)&.interruption_screen?
   end
 
   def page_has_duplicate_check_question
