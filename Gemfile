@@ -94,7 +94,7 @@ group :development do
   # Display performance information such as SQL time and flame graphs for each request in your browser.
   # Can be configured to work on production as well see: https://github.com/MiniProfiler/rack-mini-profiler/blob/master/README.md
   gem "erb_lint", require: false
-  gem "rack-mini-profiler", "~> 3.3.0"
+  gem "rack-mini-profiler", "~> 5.0.2"
   gem "rubocop-govuk", "5.2.0", require: false
   gem "rubocop-performance", require: false
   gem "rubocop-rails", require: false
