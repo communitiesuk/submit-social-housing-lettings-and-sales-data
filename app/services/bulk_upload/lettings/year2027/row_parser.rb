@@ -1086,7 +1086,7 @@ private
 
   def field_referral_register_prp_valid?
     if owning_organisation&.prp?
-      [5, 6, 7, 8, 9].include?(field_132)
+      [5, 6, 7, 8].include?(field_132)
     else
       field_132.blank?
     end

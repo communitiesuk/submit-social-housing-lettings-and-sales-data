@@ -12,57 +12,77 @@ class Form::Lettings::Questions::ReferralRegister < ::Form::Question
   end
 
   def answer_options
-    if @provider_type == :la && form.start_year_2027_or_later?
-      {
-        "1" => {
-          "value" => "Renewal to the same tenant in the same property",
-        },
-        "2" => {
-          "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
-        },
-        "3" => {
-          "value" => "From a housing register (waiting list)",
-        },
-        "10" => {
-          "value" => "From outside the housing register (waiting list)",
-        },
-        "4" => {
-          "value" => "Tenant applied directly (not via housing register)",
-        },
-      }.freeze
-    elsif @provider_type == :la
-      {
-        "1" => {
-          "value" => "Renewal to the same tenant in the same property",
-        },
-        "2" => {
-          "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
-        },
-        "3" => {
-          "value" => "From a housing register (waiting list)",
-        },
-        "4" => {
-          "value" => "Tenant applied directly (not via a nomination or housing register)",
-        },
-      }.freeze
-    else
-      {
-        "5" => {
-          "value" => "Renewal to the same tenant in the same property",
-        },
-        "6" => {
-          "value" => "From a local authority housing register (waiting list) or a register with local authority involvement",
-        },
-        "7" => {
-          "value" => "From a housing register (waiting list) with no local authority involvement",
-        },
-        "8" => {
-          "value" => "Tenant applied directly (not via a nomination or waiting list)",
-        },
-        "9" => {
-          "value" => "Don't know",
-        },
-      }.freeze
+    case @provider_type
+    when :la
+      if form.start_year_2027_or_later?
+        {
+          "1" => {
+            "value" => "Renewal to the same tenant in the same property",
+          },
+          "2" => {
+            "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
+          },
+          "3" => {
+            "value" => "From a housing register (waiting list)",
+          },
+          "10" => {
+            "value" => "From outside the housing register (waiting list)",
+          },
+          "4" => {
+            "value" => "Tenant applied directly (not via housing register)",
+          },
+        }.freeze
+      else
+        {
+          "1" => {
+            "value" => "Renewal to the same tenant in the same property",
+          },
+          "2" => {
+            "value" => "Internal transfer from another property owned by the same local authority - for existing social tenants only",
+          },
+          "3" => {
+            "value" => "From a housing register (waiting list)",
+          },
+          "4" => {
+            "value" => "Tenant applied directly (not via a nomination or housing register)",
+          },
+        }.freeze
+      end
+    when :prp
+      if form.start_year_2027_or_later?
+        {
+          "5" => {
+            "value" => "Renewal to the same tenant in the same property",
+          },
+          "6" => {
+            "value" => "From a local authority housing register (waiting list) or a register with local authority involvement",
+          },
+          "7" => {
+            "value" => "From a housing register (waiting list) with no local authority involvement",
+          },
+          "8" => {
+            "value" => "Tenant applied directly (not via a nomination or waiting list)",
+          },
+        }.freeze
+      else
+        {
+          "5" => {
+            "value" => "Renewal to the same tenant in the same property",
+          },
+          "6" => {
+            "value" => "From a local authority housing register (waiting list) or a register with local authority involvement",
+          },
+          "7" => {
+            "value" => "From a housing register (waiting list) with no local authority involvement",
+          },
+          "8" => {
+            "value" => "Tenant applied directly (not via a nomination or waiting list)",
+          },
+          "9" => {
+            "value" => "Don't know",
+          },
+        }.freeze
+      end
     end
   end
 
