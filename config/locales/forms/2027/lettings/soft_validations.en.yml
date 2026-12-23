@@ -164,6 +164,15 @@ en:
             title_text: "The postcode for the location you selected is %{location_postcode}, but the postcode we found for this property is %{postcode_full}."
             informative_text: "Check the property location and address are correct. If the postcode we found for the property is wrong, change it and select 'Enter the address manually instead'."
 
+          london_rent_value_check:
+            page_header: ""
+            check_answer_label: "London rent confirmation"
+            check_answer_prompt: "Confirm London rent"
+            hint_text: ""
+            question_text: "Are you sure this is correct?"
+            title_text: "You have selected a London specific rent, but property information indicates that this property is not in London, please confirm the correct address and rent type."
+            informative_text: ""
+
           working_situation_illness_check:
             page_header: ""
             check_answer_label: "Working situation illness confirmation"

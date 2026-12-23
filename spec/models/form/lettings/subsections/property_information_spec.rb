@@ -14,7 +14,7 @@ RSpec.describe Form::Lettings::Subsections::PropertyInformation, type: :model do
     let(:form) { instance_double(Form, start_date:) }
 
     before do
-      allow(form).to receive_messages(start_year_2025_or_later?: true, start_year_2026_or_later?: true)
+      allow(form).to receive_messages(start_year_2025_or_later?: true, start_year_2026_or_later?: true, start_year_2027_or_later?: false)
     end
 
     context "when 2024" do
@@ -116,6 +116,40 @@ RSpec.describe Form::Lettings::Subsections::PropertyInformation, type: :model do
             address
             location_postcode_value_check
             property_local_authority
+            local_authority_rent_value_check
+            property_unit_type
+            property_wheelchair_accessible
+            property_number_of_bedrooms
+            beds_rent_value_check
+            void_date
+            void_date_value_check
+            property_major_repairs
+            property_major_repairs_value_check
+            sheltered_accommodation
+          ],
+        )
+      end
+    end
+
+    context "when 2027" do
+      let(:start_date) { Time.utc(2027, 4, 8) }
+
+      before do
+        allow(form).to receive_messages(start_year_2025_or_later?: true, start_year_2026_or_later?: true, start_year_2027_or_later?: true)
+      end
+
+      it "has correct pages" do
+        expect(property_information.pages.map(&:id)).to eq(
+          %w[
+            first_time_property_let_as_social_housing
+            property_let_type
+            property_vacancy_reason_not_first_let
+            property_vacancy_reason_first_let
+            address_search
+            address
+            location_postcode_value_check
+            property_local_authority
+            london_rent_value_check
             local_authority_rent_value_check
             property_unit_type
             property_wheelchair_accessible

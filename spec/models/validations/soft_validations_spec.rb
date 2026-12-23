@@ -1838,4 +1838,67 @@ RSpec.describe Validations::SoftValidations do
       end
     end
   end
+
+  describe "london_rent_in_non_london_property?" do
+    let(:start_year) { 2027 }
+    let(:london_la) { "E09000001" }
+    let(:non_london_la) { "E07000223" }
+
+    before do
+      record.rent_type = 0
+      record.unitletas = 1
+      record.la = non_london_la
+    end
+
+    [2, 4].each do |rent_type|
+      it "returns true if rent type is #{rent_type} and the property is not in London" do
+        record.rent_type = rent_type
+
+        expect(record.london_rent_in_non_london_property?).to be true
+      end
+
+      it "returns false if rent type is #{rent_type} and the property is in London" do
+        record.rent_type = rent_type
+        record.la = london_la
+
+        expect(record.london_rent_in_non_london_property?).to be false
+      end
+    end
+
+    [5, 7].each do |unitletas|
+      it "returns true if previous let type is #{unitletas} and the property is not in London" do
+        record.unitletas = unitletas
+
+        expect(record.london_rent_in_non_london_property?).to be true
+      end
+
+      it "returns false if previous let type is #{unitletas} and the property is in London" do
+        record.unitletas = unitletas
+        record.la = london_la
+
+        expect(record.london_rent_in_non_london_property?).to be false
+      end
+    end
+
+    it "returns false if neither rent type nor previous let type is a London rent" do
+      expect(record.london_rent_in_non_london_property?).to be false
+    end
+
+    it "returns false if the local authority is not known" do
+      record.rent_type = 2
+      record.la = nil
+
+      expect(record.london_rent_in_non_london_property?).to be false
+    end
+
+    context "with a 2026 log" do
+      let(:start_year) { 2026 }
+
+      it "returns false even if a London rent is selected for a non-London property" do
+        record.rent_type = 2
+
+        expect(record.london_rent_in_non_london_property?).to be false
+      end
+    end
+  end
 end
